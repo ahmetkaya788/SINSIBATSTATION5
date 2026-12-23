@@ -1486,23 +1486,24 @@ window.getGta6CloudSave=()=>window.buildGta6SaveData();
 </script>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Firebase Console > Project settings > Your apps bölümündeki değerlerle doldur.
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
- messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
- appId: "YOUR_APP_ID"
+ apiKey: "AIzaSyCxNsjcNEccW9AxrTfEDN0Af51ym6OO3Bg",
+ authDomain: "sinsibatstation5.firebaseapp.com",
+ projectId: "sinsibatstation5",
+ storageBucket: "sinsibatstation5.firebasestorage.app",
+ messagingSenderId: "852633671887",
+ appId: "1:852633671887:web:e53411ad050387e97ebfba",
+ measurementId: "G-R5EECKTYL4"
 };
 const authMessage=(msg,color="#ffd36b")=>{const el=document.getElementById("cloudAuthMsg");if(el){el.textContent=msg;el.style.color=color;}};
 let app,auth,db,cloudReady=false,loadingSave=false,saveTimer=null;
 try{
- if(firebaseConfig.apiKey==="YOUR_API_KEY"||firebaseConfig.projectId==="YOUR_PROJECT_ID"){
+ if(!firebaseConfig.apiKey||!firebaseConfig.projectId){
   authMessage("Firebase ayarları henüz girilmedi. Önce firebaseConfig alanını doldur.", "#ff8a8a");
  }else{
   app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);cloudReady=true;
