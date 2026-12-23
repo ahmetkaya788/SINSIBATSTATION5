@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SİNSİBATSTATION 5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:white;font-family:Arial;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}
+#boot{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#123b65,#030711 72%)}
+.logo{font-size:clamp(35px,7vw,85px);font-weight:900;letter-spacing:4px;text-align:center;text-shadow:0 0 25px #168cff}
+#confirm{background:#050b18;align-items:center;justify-content:center;text-align:center}
+#deviceSelect,#controllerSetup{background:radial-gradient(ellipse at top,#12385a,#030711 75%);display:none;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:auto}
+.deviceCard{width:min(920px,96vw);background:#071727ef;border:1px solid #3977a8;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 18px 60px #0009}
+.deviceOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:28px 0}
+.deviceOption{min-height:145px;border:2px solid #315879;border-radius:14px;background:linear-gradient(145deg,#102b45,#091522);color:white;font-size:19px;font-weight:bold;cursor:pointer;transition:.15s}
+.deviceOption:hover,.deviceOption:focus{border-color:#48b4ff;transform:translateY(-3px);box-shadow:0 0 22px #168cff55;outline:none}
+.deviceOption span{display:block;font-size:42px;margin-bottom:12px}
+.setupSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+.setupKey{background:#10263b;border:1px solid #345b7b;border-radius:11px;padding:16px 8px;color:#a9bfd8;font-weight:bold;font-size:18px}
+.setupKey.done{background:#10543e;border-color:#49e6a5;color:#fff;box-shadow:0 0 14px #2ce69a55}
+.setupKey.current{border:2px solid #58bdff;color:white;box-shadow:0 0 18px #168cff66}
+@media(max-width:650px){.deviceOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.deviceOption{min-height:112px}.setupSteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#menu{background:linear-gradient(120deg,#07182c,#081020 55%,#02050c);padding:35px 5vw}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tiles{display:flex;gap:22px;margin-top:9vh;flex-wrap:wrap}
+.tile{width:min(27vw,320px);height:190px;border-radius:15px;overflow:hidden;position:relative;border:2px solid #425c7a;cursor:pointer}
+.tile.selected{border:3px solid white;transform:scale(1.05);box-shadow:0 0 25px #258dff}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tiletext{position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,#000e);font-weight:bold}
+#game{background:#6ca9ce}
+#world{width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#buttonTest{position:absolute;background:#07101dcc;padding:11px;border-radius:9px;font-size:12px;line-height:1.7;right:15px;top:15px}
+#controllerConsole{max-width:1050px;margin:18px 0;background:#091a2b;border:1px solid #27608d;border-radius:14px;padding:18px;box-shadow:0 12px 35px #0006}
+#controllerState{font-weight:bold;color:#ff7474;margin:8px 0 14px}#controllerState.connected{color:#54efa0}
+.axisGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.axisCard,.buttonCard{background:#10263b;border:1px solid #294b68;border-radius:9px;padding:10px}.axisTrack{height:9px;background:#263b50;border-radius:9px;overflow:hidden;margin-top:8px}.axisFill{height:100%;width:50%;background:#39a8ff;border-radius:9px;transition:width .04s}.buttonGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:7px;margin:12px 0}.buttonCard{font-size:12px;text-align:center;color:#9fb5ca}.buttonCard.active{background:#125b43;border-color:#40e7a0;color:white;box-shadow:0 0 12px #2ce69a55}
+@media(max-width:600px){.axisGrid{grid-template-columns:1fr}#controllerConsole{padding:12px}}
+#speed{position:absolute;right:25px;bottom:24px;font-size:27px;font-weight:bold;text-shadow:0 2px 6px black}
+#money{position:absolute;right:25px;top:105px;font-size:22px;color:#64ff9a;font-weight:bold;text-shadow:0 2px 5px black}
+#vehicleName{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:cursive;font-size:30px;text-shadow:0 3px 6px black;opacity:0}
+#notice{position:absolute;top:20px;left:50%;transform:translateX(-50%);background:#07101ddd;padding:10px 18px;border-radius:9px;opacity:0;transition:.3s;z-index:30;white-space:nowrap}
+#stars{position:absolute;right:25px;top:65px;font-size:26px;color:#ffd34e;text-shadow:0 2px 5px black}
+#radar{position:absolute;left:18px;top:15px;width:170px;height:170px;border:3px solid #d8eaff;border-radius:50%;background:#07101ddd;overflow:hidden;box-shadow:0 0 18px #000}
+#radar canvas{width:100%;height:100%}
+#wheel{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#07101eee;border:2px solid #64b5ff;border-radius:50%;width:290px;height:290px;padding:25px;text-align:center;pointer-events:auto;z-index:20}
+.wheelgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.wheelgrid button{background:#183957;border:1px solid #4c8cc3;padding:18px 8px;border-radius:10px;color:white}
+.wheelgrid button.active{background:#167de8}
+#pause,#mapPanel,#settingsPanel,#elevatorPanel,#phonePanel,#clothesPanel{
+display:none;position:absolute;inset:0;z-index:10;background:#030914f2;padding:4vh 5vw;pointer-events:auto;overflow:auto
+}
+.pausehero{height:22vh;min-height:130px;border-radius:18px;background:linear-gradient(90deg,#06101a88,#06101a22),linear-gradient(120deg,#e7a16c,#b65b79,#173f68);display:flex;align-items:end;padding:22px}
+.pausehero h1{font-size:clamp(26px,4vw,52px);margin:0;text-shadow:0 3px 10px #000}
+.pausegrid{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:14px;margin-top:20px}
+.pausebtn{background:#10253b;border:1px solid #47749a;color:white;padding:22px 12px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer}
+.pausebtn:hover{background:#176fc0}
+#bigMap{width:min(90vw,900px);height:min(65vh,620px);display:block;margin:15px auto;background:#183047;border:2px solid #85bce9;border-radius:12px}
+.panelBtn{background:#176fc0;color:white;border:0;border-radius:8px;padding:12px 24px;cursor:pointer;margin:5px}
+.floorBtn{background:#183957;color:white;border:1px solid #4c8cc3;padding:15px;border-radius:9px;margin:5px}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
+.shopCard{background:#10253b;border:1px solid #47749a;border-radius:12px;padding:15px}
+.shopCard h3{margin-top:5px}
+.shopCard button{width:100%;padding:12px;background:#167de8;color:white;border:0;border-radius:8px;cursor:pointer}
+.phoneTop{display:flex;justify-content:space-between;align-items:center}
+.phoneBalance{color:#64ff9a;font-size:22px;font-weight:bold}
+#clothesPreview{font-size:65px;text-align:center;margin:20px}
+.storeHint{color:#9ecbff}
+#missionHUD{position:absolute;left:205px;top:16px;max-width:310px;background:#061321eF;border:1px solid #59baff;padding:12px 15px;border-radius:10px;pointer-events:none;z-index:4;line-height:1.4}
+#missionHUD b{color:#70caff;letter-spacing:1px}
+#storyIntro{display:none;position:absolute;inset:0;z-index:25;background:linear-gradient(110deg,#07111df2,#07111dbb),linear-gradient(130deg,#e1a078,#b85c76,#183e66);align-items:center;justify-content:center;padding:22px;pointer-events:auto}
+.storyCard{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#071321f5;border:1px solid #79bfff88;border-radius:18px;padding:25px;box-shadow:0 20px 70px #000b}
+.storyCard .eyebrow{color:#70caff;font-weight:bold;letter-spacing:3px;font-size:12px}
+.storyCard h1{font-size:clamp(28px,5vw,48px);margin:10px 0;color:#fff}
+.storyCard p{color:#d4e1ee;line-height:1.6}
+.storyFacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.storyFacts div{background:#ffffff0c;border:1px solid #ffffff22;border-radius:10px;padding:12px}
+.storyFacts b{display:block;color:#75c9ff;margin-bottom:5px}
+#storyIntro button{background:#d83b3b;color:white;border:0;border-radius:9px;padding:14px 24px;font-weight:bold;cursor:pointer}
+#gunPanel{display:none;position:absolute;inset:0;z-index:15;background:#030914f5;padding:4vh 5vw;pointer-events:auto;overflow:auto}
+#statusHUD{position:absolute;left:18px;bottom:18px;top:auto;right:auto;width:190px;background:#07101dcc;border:1px solid #54718c;border-radius:10px;padding:9px;font-size:12px}
+.stat{height:8px;background:#26394b;border-radius:8px;overflow:hidden;margin:4px 0 8px}.stat i{display:block;height:100%;width:100%;background:#45d879}
+#missionArrow{position:absolute;left:50%;top:75px;transform:translateX(-50%);font-size:26px;color:#65d4ff;text-shadow:0 2px 8px #000}
+#dealerPanel,#propertyPanel{display:none;position:absolute;inset:0;z-index:16;background:#030914f5;padding:4vh 5vw;pointer-events:auto;overflow:auto}
+#hairPanel{display:none;position:absolute;inset:0;z-index:12;background:#030914f2;padding:4vh 5vw;pointer-events:auto;overflow:auto}
+@media(max-width:700px){#missionHUD{left:12px;top:150px;max-width:220px;font-size:11px}.storyFacts{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+.tile{width:43vw;height:130px}.tiles{gap:12px}
+#radar{width:125px;height:125px}
+#buttonTest{display:none}.pausegrid{grid-template-columns:repeat(2,1fr)}
+#money{font-size:17px;top:75px}
+#stars{top:45px}
+}
+</style>
+</head>
+<body>
+
+<div id="boot" class="screen" style="display:flex">
+<div class="logo">SİNSİBATSTATION 5</div>
+</div>
+
+
+<div id="cloudAuth" class="screen" style="display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#17395d,#030711 75%);padding:20px;z-index:9999">
+ <div style="width:min(460px,96vw);background:#071727;border:1px solid #3977a8;border-radius:20px;padding:28px;box-shadow:0 18px 60px #000">
+  <h1 style="color:#ff354d;text-align:center;margin:0 0 8px">SİNSİBATSTATION 5</h1>
+  <h2 style="text-align:center">GTA 6 BULUT KAYDI</h2>
+  <p style="text-align:center;color:#b8c8d8">Kayıtlarına her bilgisayardan devam et.</p>
+  <input id="cloudEmail" type="email" placeholder="E-posta" autocomplete="email" style="width:100%;padding:13px;margin:7px 0;background:#101f30;color:white;border:1px solid #45627d;border-radius:9px">
+  <input id="cloudPassword" type="password" placeholder="Şifre" autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0;background:#101f30;color:white;border:1px solid #45627d;border-radius:9px">
+  <button onclick="cloudLogin()" style="width:100%;padding:13px;margin-top:9px;background:#c51f3a;color:white;border:0;border-radius:9px;font-weight:bold">GİRİŞ YAP</button>
+  <button onclick="cloudRegister()" style="width:100%;padding:13px;margin-top:8px;background:#173e5c;color:white;border:1px solid #3977a8;border-radius:9px;font-weight:bold">HESAP OLUŞTUR</button>
+  <p id="cloudAuthMsg" style="min-height:38px;color:#ffd36b;text-align:center;font-size:13px"></p>
+  <p style="font-size:11px;color:#8499ac;text-align:center">Bulut kayıtları Firebase hesabında saklanır. İnternet bağlantısı gerekir.</p>
+ </div>
+</div>
+
+<div id="deviceSelect" class="screen">
+ <div class="deviceCard">
+  <div class="logo" style="font-size:clamp(27px,5vw,54px)">SİNSİBATSTATION 5</div>
+  <h1 style="margin:18px 0 8px">HANGİ CİHAZDA OYNAYACAKSIN?</h1>
+  <p style="color:#a9bfd8">Devam etmek için kullandığın cihazı seç.</p>
+  <div class="deviceOptions">
+   <button class="deviceOption" onclick="chooseDevice('pc')"><span>🖥️</span>PC</button>
+   <button class="deviceOption" onclick="chooseDevice('console')"><span>🎮</span>KONSOL</button>
+   <button class="deviceOption" onclick="chooseDevice('tablet')"><span>📲</span>TABLET</button>
+   <button class="deviceOption" onclick="chooseDevice('phone')"><span>📱</span>TELEFON</button>
+  </div>
+ </div>
+</div>
+
+<div id="controllerSetup" class="screen">
+ <div class="deviceCard">
+  <div style="font-size:42px">🎮</div>
+  <h1 style="margin:8px 0">KONSOL KOLUNU TANITALIM</h1>
+  <p id="setupStatus" style="color:#b9d9f2">Kolu USB veya Bluetooth ile bağla. Sırayla istenen tuşlara bas.</p>
+  <div id="setupSteps" class="setupSteps"></div>
+  <p id="setupProgress" style="color:#78caff;font-weight:bold">0 / 8 tuş tanıtıldı</p>
+  <button class="panelBtn" onclick="restartControllerSetup()">BAŞTAN BAŞLA</button>
+  <button class="panelBtn" id="setupContinue" onclick="finishControllerSetup()" disabled style="opacity:.45">TAMAMLA VE DEVAM ET</button>
+  <p style="color:#91a9bf;font-size:12px">İstenen sıra: 1, 2, 3, 4, L1, L2, R1, R2</p>
+ </div>
+</div>
+
+<div id="menu" class="screen">
+<div class="top">
+<b>◉ SİNSİBATSTATION 5</b>
+<span><b id="profileName">OYUNCU</b>　◉ Wi-Fi　 <span id="clock">21:00</span></span>
+</div>
+<h1 style="font-size:50px;margin-top:7vh">Oyunlar</h1>
+<small style="color:#a6bad2">Oynamak için bir oyun seç</small>
+<div class="tiles">
+<div class="tile selected" onclick="startGame()">
+<img src="https://www.rockstargames.com/VI/_next/static/media/Official_Cover_Art_landscape.12.uu2irr.2_a.jpg?akim=1&imdensity=1&imwidth=3840">
+<div class="tiletext">GRAND AUTO THEFT 6</div>
+</div>
+<div class="tile" onclick="alert('MOONLY RACING sonraki sürümde!')">
+<div style="height:100%;background:linear-gradient(130deg,#092c5c,#1689cc,#06101d);display:grid;place-items:center;font-size:35px;font-weight:900">MOONLY</div>
+<div class="tiletext">MOONLY RACING</div>
+</div>
+<div class="tile" onclick="alert('ZURNA DÜRÜM sonraki sürümde!')">
+<div style="height:100%;background:linear-gradient(130deg,#8c3d14,#e4a02b,#421d0b);display:grid;place-items:center;font-size:40px">🌯</div>
+<div class="tiletext">ZURNA DÜRÜM</div>
+</div>
+</div>
+<p style="margin-top:6vh;color:#a9bfd8">1 / Enter: Oyunu aç　　← →: Oyun seç</p>
+</div>
+
+<div id="game" class="screen">
+<canvas id="world"></canvas>
+<div id="hud">
+<div id="radar"><canvas id="radarCanvas" width="256" height="256"></canvas></div>
+
+<div id="buttonTest">KOL: BEKLENİYOR</div>
+<div id="stars">☆☆☆☆☆</div>
+<div id="money">$ 1.000.000</div>
+<div id="statusHUD">❤️ CAN <div class="stat"><i id="healthBar"></i></div>⚡ ENERJİ <div class="stat"><i id="staminaBar"></i></div>🍔 AÇLIK <div class="stat"><i id="hungerBar"></i></div></div>
+<div id="missionArrow">⬆</div>
+<div id="speed">0 MPH</div>
+<div id="vehicleName">Fiat Egea</div>
+<div id="notice"></div>
+<div id="missionHUD"><b>GÖREV 1 — İLK BULUŞMA</b><br>Jason Duval ve Lucia Caminos ile buluş. <small>Haritadaki mavi işaretleri takip et.</small></div>
+<div id="storyIntro"><div class="storyCard"><div class="eyebrow">GRAND THEFT AUTO VI • HİKÂYE</div><h1>LEONIDA'YA HOŞ GELDİN</h1><p><b>Jason Duval</b> ve <b>Lucia Caminos</b>, Vice City'de birlikte yeni bir hayata tutunmaya çalışırken kendilerini Leonida'ya yayılan büyük bir komplonun ve suç dünyasının içinde bulurlar.</p><div class="storyFacts"><div><b>Ana karakterler</b>Jason Duval<br>Lucia Caminos</div><div><b>Ana bölge</b>Leonida</div><div><b>Önemli şehir</b>Vice City</div><div><b>İlk görev</b>Jason ve Lucia ile buluş</div></div><p>İlk olarak haritadaki mavi işaretlere git ve ikiliyle konuş.</p><button onclick="closeStoryIntro()">ŞEHRE GİR</button></div></div>
+
+<div id="wheel">
+<b>EŞYA SEÇİMİ</b>
+<div class="wheelgrid">
+<button data-item="0">1<br>✋ Boş el</button>
+<button data-item="1">2<br>📱 Telefon</button>
+<button data-item="2">3<br>🔦 El feneri</button>
+<button data-item="3">4<br>📷 Kamera</button>
+</div>
+<p id="selectedItem">Seçili: Boş el</p>
+<button class="panelBtn" onclick="closeWheel()">KAPAT</button>
+</div>
+</div>
+
+<div id="pause">
+<div class="pausehero">
+<h1>GRAND AUTO THEFT 6<br><small style="font-size:16px;letter-spacing:4px">VICE CITY</small></h1>
+</div>
+<h2>Duraklatıldı</h2>
+<div class="pausegrid">
+<button class="pausebtn" onclick="openMap()">🗺 HARİTA</button>
+<button class="pausebtn" onclick="openSettings()">⚙ AYARLAR</button>
+<button class="pausebtn" onclick="openPhone()">📱 TELEFON</button>
+<button class="pausebtn" onclick="resumeGame()">▶ OYUNA DÖN</button>
+<button class="pausebtn" onclick="backToMenu()">⌂ ANA MENÜ</button>
+</div>
+<p style="color:#abc5dd">ESC: Devam et</p>
+<div id="controllerConsole">
+ <h2 style="margin:0">🎮 KONSOL KONTROL MERKEZİ</h2>
+ <div id="controllerState">KOL BEKLENİYOR — Kolu bağla ve herhangi bir tuşa bas.</div>
+ <div style="color:#a9bfd8;font-size:13px" id="controllerName">Cihaz: Henüz algılanmadı</div>
+ <h3>Analog testi</h3>
+ <div class="axisGrid">
+  <div class="axisCard">Sol analog X<div class="axisTrack"><div class="axisFill" id="axis0"></div></div><small id="axisVal0">0.00</small></div>
+  <div class="axisCard">Sol analog Y<div class="axisTrack"><div class="axisFill" id="axis1"></div></div><small id="axisVal1">0.00</small></div>
+  <div class="axisCard">Sağ analog X<div class="axisTrack"><div class="axisFill" id="axis2"></div></div><small id="axisVal2">0.00</small></div>
+  <div class="axisCard">Sağ analog Y<div class="axisTrack"><div class="axisFill" id="axis3"></div></div><small id="axisVal3">0.00</small></div>
+ </div>
+ <h3>Tuş testi</h3><div class="buttonGrid" id="controllerButtons"></div>
+ <p style="color:#a9bfd8;font-size:12px">L2: fren · R2: gaz · ✕: etkileşim · START: duraklat · Sol analog: hareket · Sağ analog: kamera</p>
+</div>
+<div style="margin-top:18px;max-width:760px;background:#0b1b2c;border:1px solid #345b7b;border-radius:12px;padding:16px 20px">
+<h3 style="margin:0 0 12px;color:#78caff">🎮 TUŞ ATAMALARI</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;color:#dce9f5;line-height:1.55;font-size:14px">
+<div><b>Sol analog / W A S D / Oklar:</b> Yürüme ve araç yönü</div>
+<div><b>Sağ analog / Fare:</b> Kamera kontrolü</div>
+<div><b>R2 / W / ↑:</b> Araç gazı ve ileri</div>
+<div><b>L2 / S / ↓:</b> Fren ve geri</div>
+<div><b>F / 2:</b> Etkileşim</div>
+<div><b>4:</b> Eşya seçme menüsü</div>
+<div><b>P:</b> Telefonu aç</div>
+<div><b>ESC:</b> Duraklat / geri dön</div>
+<div><b>SHIFT:</b> Koşma</div>
+</div></div>
+</div>
+
+<div id="mapPanel">
+<h1>VICE CITY — HARİTA</h1>
+<p>🔴 Sen　 🔵 Jason/Lucia　 🟡 Apartman　 🟢 Kıyafet　 🟣 Saç salonu　 🔫 GUN & PISTOL MARKET　 🚘 GALERİ　 🏠 KONUT OFİSİ</p>
+<canvas id="bigMap" width="900" height="620"></canvas>
+<button class="panelBtn" onclick="changeMapZoom(-.2)">− YAKINLAŞTIR</button><button class="panelBtn" onclick="changeMapZoom(.2)">＋ UZAKLAŞTIR</button><button class="panelBtn" onclick="closeMap()">GERİ</button>
+</div>
+
+<div id="settingsPanel">
+<h1>AYARLAR</h1>
+<p>Ses: <input type="range" min="0" max="100" value="70"></p>
+<p>Görüntü: <select><option>Yüksek</option><option>Orta</option><option>Düşük</option></select></p>
+<p>Konsol kontrol testi duraklatma ekranında görünür. Sol analog hareket, sağ analog kamera, R2 gaz, L2 fren.</p>
+
+<button class="panelBtn" onclick="closeSettings()">GERİ</button>
+</div>
+
+<div id="elevatorPanel">
+<h2>APARTMAN ASANSÖRÜ</h2>
+<p>Gitmek istediğin katı seç:</p>
+<div id="floorButtons"></div>
+<button class="panelBtn" onclick="closeElevator()">KAPAT</button>
+</div>
+
+<div id="phonePanel">
+<div class="phoneTop">
+<h1>📱 MOONLY PHONE</h1>
+<div class="phoneBalance" id="phoneMoney">$ 1.000.000</div>
+</div>
+<h2>🚕 TAKSİ UYGULAMASI</h2>
+<p>Gitmek istediğin konumu seç. Taksi seni bulunduğun yerden alıp seçtiğin noktaya götürür.</p>
+<div class="shopCard" style="max-width:560px">
+<label for="taxiDestination">VARIŞ NOKTASI</label><br>
+<select id="taxiDestination" onchange="updateTaxiFare()" style="width:100%;padding:13px;margin:12px 0;background:#10253b;color:white;border:1px solid #47749a;border-radius:8px"></select>
+<h2 id="taxiFare">Ücret: $50</h2>
+<p style="color:#a9bfd8">Ücret mesafeye göre $50–$300 arasında değişir.</p>
+<button class="panelBtn" onclick="callTaxi()">🚕 TAKSİ ÇAĞIR</button>
+</div>
+<button class="panelBtn" onclick="closePhone()">TELEFONU KAPAT</button>
+</div>
+
+<div id="dealerPanel"><h1>🚘 VICE CITY AUTO GALERİ</h1><p>Galerideki 3 araçtan birini satın al. Aracın galerinin önünde teslim edilir.</p><div class="shopGrid" id="carShop"></div><button class="panelBtn" onclick="closeDealer()">GALERİDEN ÇIK</button></div>
+<div id="propertyPanel"><h1>🏠 VICE CITY KONUT OFİSİ</h1><p>Apartman dairesini buradan satın alabilirsin. Satın aldıktan sonra apartmanın odalarına ve asansörüne erişebilirsin.</p><div class="shopCard" style="max-width:420px"><h2>6 Katlı Şehir Apartmanı</h2><p>6 kat • Görülebilir odalar • Asansör</p><h2>$250.000</h2><button class="panelBtn" id="buyApartmentBtn" onclick="buyApartment()">DAİREYİ SATIN AL</button></div><button class="panelBtn" onclick="closePropertyOffice()">KAPAT</button></div>
+
+<div id="clothesPanel">
+<h1>👕 KIYAFET MAĞAZASI</h1>
+<p>Yeni kıyafet seç. Fiyatlar mağaza kasasından alınır.</p>
+<div id="clothesPreview">🧍</div>
+<div class="shopGrid" id="clothesShop"></div>
+<button class="panelBtn" onclick="closeClothes()">MAĞAZADAN ÇIK</button>
+</div>
+<div id="gunPanel"><h1>🔫 GUN &amp; PISTOL MARKET</h1><p>GUN & PISTOL MARKET — 10 farklı oyun içi silah. Fiyatlar oldukça yüksek.</p><div class="shopGrid" id="gunShop"></div><button class="panelBtn" onclick="closeGunShop()">MAĞAZADAN ÇIK</button></div>
+<div id="hairPanel"><h1>💈 SAÇ TASARIMI</h1><p>Saç modelini seç. Saç salonlarında farklı modeller deneyebilirsin.</p><div id="hairPreview" style="font-size:54px;text-align:center;margin:18px">💇</div><div class="shopGrid" id="hairShop"></div><button class="panelBtn" onclick="closeHair()">SALONDAN ÇIK</button></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let current='boot',menuIndex=0,gameStarted=false;
+
+function show(id){
+document.querySelectorAll('.screen').forEach(x=>x.style.display='none');
+$(id).style.display=['confirm','login','cloudAuth','deviceSelect','controllerSetup'].includes(id)?'flex':'block';
+current=id;
+}
+// Açılış logosundan sonra cihaz seçimi gelir.
+setTimeout(()=>show('cloudAuth'),1800);
+
+function confirmPad(){show('menu')}
+let selectedDevice='pc',setupIndex=0,setupActive=false,setupLastButtons=[];
+const setupLabels=['1','2','3','4','L1','L2','R1','R2'];
+const setupButtonIndexes=[0,1,2,3,4,6,5,7];
+function chooseDevice(device){selectedDevice=device;if(device==='console'){restartControllerSetup();show('controllerSetup');}else{setupActive=false;show('menu');}}
+function renderSetup(){
+ const host=$('setupSteps');if(!host)return;
+ host.innerHTML=setupLabels.map((label,i)=>`<div class="setupKey ${i<setupIndex?'done':i===setupIndex?'current':''}">${i<setupIndex?'✓ ':''}${label}</div>`).join('');
+ $('setupProgress').textContent=setupIndex+' / 8 tuş tanıtıldı';
+ if(setupIndex<8){$('setupStatus').textContent='Şimdi '+setupLabels[setupIndex]+' tuşuna bas.';$('setupContinue').disabled=true;$('setupContinue').style.opacity='.45';}
+ else{$('setupStatus').textContent='Harika! 8 tuşun tamamı tanıtıldı.';$('setupContinue').disabled=false;$('setupContinue').style.opacity='1';}
+}
+function restartControllerSetup(){setupIndex=0;setupActive=true;setupLastButtons=[];renderSetup();}
+function finishControllerSetup(){if(setupIndex<8)return;setupActive=false;show('menu');}
+function handleControllerSetup(p){
+ if(!setupActive||!p||setupIndex>=8)return;
+ const pressed=p.buttons.map(b=>!!b?.pressed);
+ for(let i=0;i<pressed.length;i++)if(pressed[i]&&!setupLastButtons[i]){
+  const expected=setupButtonIndexes[setupIndex];
+  if(i===expected){setupIndex++;renderSetup();}
+  else if(i<8)$('setupStatus').textContent='Yanlış tuş. Şimdi '+setupLabels[setupIndex]+' tuşuna bas.';
+  break;
+ }
+ setupLastButtons=pressed;
+}
+
+setInterval(()=>{
+$('clock').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+},1000);
+
+let lastOne=false,lastStart=false;
+let padDrive={gas:0,brake:0,steer:0};
+const padButtonNames=['✕','○','□','△','L1','R1','L2','R2','SELECT','START','L3','R3','↑','↓','←','→','HOME'];
+(function buildControllerButtons(){const host=$('controllerButtons');if(host)host.innerHTML=padButtonNames.map((n,i)=>`<div class="buttonCard" id="padButton${i}">${n}</div>`).join('')})();
+function updateControllerConsole(p){
+ const state=$('controllerState');if(!state)return;
+ if(!p){state.textContent='KOL BAĞLI DEĞİL — USB veya Bluetooth ile bağla.';state.classList.remove('connected');$('controllerName').textContent='Cihaz: Henüz algılanmadı';for(let i=0;i<4;i++){const f=$('axis'+i),v=$('axisVal'+i);if(f)f.style.width='50%';if(v)v.textContent='0.00'}padButtonNames.forEach((_,i)=>$('padButton'+i)?.classList.remove('active'));return;}
+ state.textContent='● KOL BAĞLANDI — TÜM KONTROLLER AKTİF';state.classList.add('connected');$('controllerName').textContent='Cihaz: '+(p.id||'Gamepad')+' | '+(p.mapping||'Standart eşleme');
+ for(let i=0;i<4;i++){const value=Math.max(-1,Math.min(1,p.axes[i]||0));const f=$('axis'+i),v=$('axisVal'+i);if(f)f.style.width=((value+1)*50)+'%';if(v)v.textContent=value.toFixed(2)}
+ padButtonNames.forEach((_,i)=>{const b=$('padButton'+i);if(b)b.classList.toggle('active',!!p.buttons[i]?.pressed||((p.buttons[i]?.value||0)>.25))});
+}
+
+function pollPad(){
+const pads=navigator.getGamepads?navigator.getGamepads():[];
+let found=false,one=false,start=false,activePad=null;
+for(const p of pads){
+if(!p)continue;
+found=true;activePad=p;
+if(setupActive&&current==='controllerSetup'){handleControllerSetup(p);continue;}
+if(p.buttons[1]?.pressed)one=true;
+if(p.buttons[9]?.pressed)start=true;
+if(current==='game'&&gameStarted&&!isPaused()&&$('wheel').style.display!=='block'){
+readPad(p);
+}
+}
+if(!found){
+padDrive.gas=0;padDrive.brake=0;padDrive.steer=0;
+}
+if(current==='game'&&one&&!lastOne&&!isPaused()&&$('wheel').style.display!=='block'){
+interact();
+}
+if(current==='game'&&start&&!lastStart){
+if(isPaused())resumeGame();else pauseGame();
+}
+$('buttonTest').textContent=found?'KOL: BAĞLI | ANALOG AKTİF':'KOL: BAĞLI DEĞİL';
+updateControllerConsole(activePad);
+lastOne=one;lastStart=start;
+requestAnimationFrame(pollPad);
+}
+window.addEventListener('gamepadconnected',()=>{});
+window.addEventListener('gamepaddisconnected',()=>updateControllerConsole(null));
+requestAnimationFrame(pollPad);
+
+let scene,camera,renderer,clock3,player;
+let keys={},yaw=0,pitch=-.15,vertical=0,onGround=true;
+let cars=[],myCar=null,activeCar=null,inCar=false,carSpeed=0;
+let carTheft=null;
+let people=[],stars=0,starTimer=0,selectedItem=0,money=1000000;
+let apartmentPos={x:30,z:30},insideApartment=false,currentFloor=1;
+let buildings=[];
+let clothesStores=[];
+let hairStores=[];
+let gunStores=[];
+let dealershipStores=[];
+let propertyOffices=[];
+let apartmentOwned=false;
+let ownedCarNames=[];
+let taxiRide=null;
+let deliveryNPCs=[];
+let storyCharacters=[];
+let storyMissionDone=false;
+let currentClothes=0;
+let currentHair=0;
+let trafficSignals=[];
+let waterZones=[];
+let apartmentDoor=null,doorAnimating=false;
+let policePatrols=[];
+let swimClock=0;
+let swimming=false;
+let health=100,stamina=100,hunger=100,mapZoom=1,ownedWeapons=['Standart Tabanca'];
+const weaponCatalog=[['Standart Tabanca',180000],['Ağır Tabanca',260000],['Vintage Tabanca',310000],['Mikro SMG',420000],['SMG',560000],['Hafif Tüfek',720000],['Taarruz Tüfeği',950000],['Pompalı',1100000],['Keskin Nişancı',1600000],['Ağır Tüfek',2200000]];
+
+const itemNames=['Boş el','Telefon','El feneri','Kamera'];
+
+const carCatalog=[
+{name:'Fiat Egea',price:35000,color:0xe7e8e8,speed:.55},
+{name:'BMW M8',price:145000,color:0x20242a,speed:.42},
+{name:'Porsche 911',price:210000,color:0x1b1b20,speed:.48}
+];
+
+const clothes=[
+{name:'Günlük Kıyafet',price:0,color:0x244b75,emoji:'👕'},
+{name:'Siyah Takım',price:2500,color:0x17191f,emoji:'🕴️'},
+{name:'Kırmızı Sweatshirt',price:1500,color:0xb82032,emoji:'🧥'},
+{name:'Mavi Spor Kıyafet',price:1800,color:0x176fc0,emoji:'👟'},
+{name:'Yeşil Mont',price:3000,color:0x426b42,emoji:'🧥'}
+];
+const hairStyles=[
+{name:'Kısa klasik',price:0,style:0,emoji:'✂️'},
+{name:'Dağınık saç',price:500,style:1,emoji:'💈'},
+{name:'Uzun saç',price:700,style:2,emoji:'💇'},
+{name:'Topuz',price:650,style:3,emoji:'🪮'},
+{name:'Kıvırcık saç',price:800,style:4,emoji:'🌀'}
+];
+
+function mat(color,rough=.8){
+return new THREE.MeshStandardMaterial({color,roughness:rough});
+}
+function box(w,h,d,m,x,y,z,parent=scene){
+const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+o.position.set(x,y,z);parent.add(o);return o;
+}
+function notify(t){
+$('notice').textContent=t;
+$('notice').style.opacity=1;
+clearTimeout(notify.timer);
+notify.timer=setTimeout(()=>$('notice').style.opacity=0,2300);
+}
+function updateMoney(){
+$('money').textContent='$ '+money.toLocaleString('tr-TR');
+$('phoneMoney').textContent='$ '+money.toLocaleString('tr-TR');
+}
+function startGame(){
+if(!window.THREE){alert('3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');return}
+show('game');
+if(!gameStarted)initGame(); if(pendingCloudSave&&player&&window.applyGta6SaveData)window.applyGta6SaveData(pendingCloudSave);
+}
+function initGame(){
+gameStarted=true;trafficSignals=[];waterZones=[];policePatrols=[];apartmentDoor=null;doorAnimating=false;
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf2a77f);
+scene.fog=new THREE.Fog(0xf2a77f,120,320);
+camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
+renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));
+renderer.setSize(innerWidth,innerHeight);
+clock3=new THREE.Clock();
+
+scene.add(new THREE.HemisphereLight(0xd5edff,0x65734d,1.6));
+const sun=new THREE.DirectionalLight(0xffedcf,1.8);
+sun.position.set(-50,100,40);scene.add(sun);
+
+box(360,.5,360,mat(0x719b5d),0,-.3,0);
+createSea();
+createPool(-88,-92,30,18);
+createPool(78,72,24,15);
+
+const road=mat(0x30363c),sidewalk=mat(0xaaa9a2),curb=mat(0xd0c9b9);
+// Kesintisiz asfalt şeritleri: yol üstünde kare/kesik çizgi yok.
+for(let i=-150;i<=150;i+=60){
+ box(14,.16,330,road,i,.015,0);
+ box(330,.16,14,road,0,.015,i);
+ // Kaldırım kenarları yolları temiz biçimde ayırır.
+ box(1.1,.22,330,sidewalk,i-7.5,.04,0);box(1.1,.22,330,sidewalk,i+7.5,.04,0);
+ box(330,.22,1.1,sidewalk,0,.04,i-7.5);box(330,.22,1.1,sidewalk,0,.04,i+7.5);
+}
+for(const [x,z] of [[30,30],[90,30],[-30,30],[30,90],[30,-30],[90,90],[-90,-90],[90,-30],[-30,-30]]) createTrafficLight(x,z);
+
+const reservedShopSpots=[[-30,30],[90,-30],[-90,90],[-75,-45],[75,75],[105,45],[-105,-75],[105,-105]];
+const colors=[0xd6c4a4,0xc2cbd0,0xe5d1b9,0x9caebe,0xe8b58c,0xb7c8bc];
+buildings=[];
+for(let x=-120;x<=120;x+=30){
+for(let z=-120;z<=120;z+=30){
+if(Math.abs(x%60)===0&&Math.abs(z%60)===0)continue;
+if(Math.abs(x-30)<13&&Math.abs(z-30)<13)continue;
+if(reservedShopSpots.some(([sx,sz])=>Math.abs(x-sx)<15&&Math.abs(z-sz)<15))continue;
+const h=10+Math.random()*22,w=12+Math.random()*6,d=12+Math.random()*6;
+const g=new THREE.Group();scene.add(g);
+box(w,h,d,mat(colors[Math.floor(Math.random()*colors.length)]),x,h/2,z,g);
+box(w+.5,.6,d+.5,mat(0x45494e),0,h+.25,0,g);
+const win=mat(0x416b83,.35);
+for(let yy=2;yy<h-1;yy+=3){
+for(let xx=-w/2+1;xx<w/2-1;xx+=2.5){
+box(.95,1.25,.12,win,x+xx,yy,z+d/2+.08,g);
+box(.95,1.25,.12,win,x+xx,yy,z-d/2-.08,g);
+}
+}
+// Binalara çatı parapeti, giriş kapısı, kat şeritleri ve klima detayları ekle.
+box(w+.7,.35,d+.7,mat(0x777d82),x,h+.48,z,g);
+box(1.5,2.6,.16,mat(0x49382f),x,1.35,z+d/2+.1,g);
+box(2.3,.18,.22,mat(0xd7b879),x,2.75,z+d/2+.18,g);
+for(let yy=4;yy<h-1;yy+=4){
+ box(w+.12,.09,.16,mat(0xb7b2a8),x,yy,z+d/2+.12,g);
+ for(let xx=-w/2+1.5;xx<w/2-1;xx+=4){
+  box(1.2,.35,.35,mat(0x8b969d),x+xx,yy+.5,z+d/2+.22,g);
+ }
+}
+for(let side of [-1,1]){
+ box(.28,1.2,.25,mat(0x92999c),x+side*(w/2-.5),h*.55,z+d/2+.18,g);
+}
+buildings.push({x,z,w,d});
+}
+}
+
+const ax=apartmentPos.x,az=apartmentPos.z;
+const apt=new THREE.Group();scene.add(apt);
+// Kesit görünümü: ön cephe açık, içerideki odalar dışarıdan görülebilir.
+const aptWall=mat(0xd9c0a0),aptFloor=mat(0x777e82),roomWall=mat(0xe7dfd1);
+box(20,18,.7,aptWall,ax,9,az-8.65,apt);
+box(.7,18,18,aptWall,ax-9.65,9,az,apt);
+box(.7,18,18,aptWall,ax+9.65,9,az,apt);
+box(20.5,.7,18.5,mat(0x4b5058),ax,18.35,az,apt);
+for(let fl=0;fl<6;fl++){
+ const fy=fl*3+.12;
+ box(19,.22,17,aptFloor,ax,fy,az,apt);
+ box(.18,2.55,7,roomWall,ax-2.2,fy+1.35,az+4.5,apt);
+ box(6,2.55,.18,roomWall,ax+5.8,fy+1.35,az+1.3,apt);
+ // Yatak, koltuk, masa ve dolap: her katta farklı yerleşim.
+ box(2.5,.45,3,mat(0x48617b),ax-5.8,fy+.48,az-3.5,apt);
+ box(2.5,.55,.25,mat(0xe8e2d7),ax-5.8,fy+.78,az-4.85,apt);
+ box(2.8,.65,1.1,mat(0x795b45),ax+4.8,fy+.55,az-4.5,apt);
+ box(1.3,.8,1.1,mat(0x6b503b),ax+7,fy+.55,az+3.8,apt);
+ box(1.5,.12,1.5,mat(0xb88a5b),ax+1.5,fy+.9,az+5.2,apt);
+ box(.18,1.8,.18,mat(0x3a3029),ax+1.5,fy+1,az+5.2,apt);
+}
+// Apartmanın ön cephesinde kat balkonları ve korkuluklar.
+
+for(let floor=0;floor<6;floor++){
+for(let sideX of [-1,1]){
+for(let col=0;col<3;col++){
+box(1.7,1.8,.13,mat(0x365d75,.3),ax+sideX*5+col*2.5-2.5,2+floor*3,az+9.1,apt);
+}
+}
+}
+box(3,3,.25,mat(0x4b3021),ax,1.5,az+9.2,apt);
+box(3.2,.25,.3,mat(0xd8b46e),ax,3.15,az+9.2,apt);
+// Daha belirgin apartman girişi, balkonlar ve zemin kat detayları.
+box(5,.35,2.2,mat(0x4b5058),ax,3.5,az+11,apt);
+box(.22,3.4,.22,mat(0x4b5058),ax-2.4,1.8,az+10.8,apt);
+box(.22,3.4,.22,mat(0x4b5058),ax+2.4,1.8,az+10.8,apt);
+for(let fl=0;fl<5;fl++){
+ const yy=3.2+fl*3;
+ box(12,.12,.9,mat(0x777e82),ax,yy,az+9.65,apt);
+ box(12,.12,.12,mat(0x343b42),ax,yy+.5,az+10.05,apt);
+ for(let bx=-5;bx<=5;bx+=2.5)box(.08,.65,.08,mat(0x343b42),ax+bx,yy+.25,az+10.05,apt);
+}
+box(.16,2.8,.22,mat(0x273e50,.3),ax-2,1.4,az+9.3,apt);box(.16,2.8,.22,mat(0x273e50,.3),ax+2,1.4,az+9.3,apt);box(4.15,.16,.22,mat(0x273e50,.3),ax,2.78,az+9.3,apt);
+box(4.5,.16,.35,mat(0xe3c27c),ax,2.85,az+9.5,apt);
+apartmentDoor=new THREE.Group();apartmentDoor.position.set(ax-1.9,.08,az+9.42);apt.add(apartmentDoor);
+const doorLeaf=box(1.85,2.55,.12,mat(0x563a2b),.925,1.28,0,apartmentDoor);
+const doorKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0xd9b45f));doorKnob.position.set(1.62,1.25,.09);apartmentDoor.add(doorKnob);
+
+
+box(26,.12,18,mat(0x34383d),ax,0,az+23);
+box(26,.3,.5,mat(0xe0d7bf),ax,1,az+14);
+box(2,.2,8,mat(0x4c5258),ax-8,1,az+23);
+box(2,.2,8,mat(0x4c5258),ax+8,1,az+23);
+box(3,18,3,mat(0x747f88),ax+7,9,az-5);
+box(2.5,2.4,.12,mat(0x9bb4c1),ax+7,1.2,az-3.4);
+
+for(let i=0;i<65;i++){
+const x=(Math.random()-.5)*250,z=(Math.random()-.5)*250;
+if(Math.abs(x%30)<9||Math.abs(z%30)<9)continue;
+box(.8,3,.8,mat(0x67482d),x,1.5,z);
+const crown=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,7),mat(0x2b7547));
+crown.position.set(x,4,z);scene.add(crown);
+}
+
+createClothesStore(-30,30);
+createClothesStore(90,-30);
+createClothesStore(-90,90);
+createHairStore(-75,-45);
+createHairStore(75,75);
+createHairStore(105,45);
+createHairStore(-105,-75);
+createGunStore(105,-105);
+createDealership(-105,-105);
+createPropertyOffice(53,43);
+
+player=new THREE.Group();scene.add(player);
+makeHumanoid(player,clothes[0].color,0xc88f6a);
+player.position.set(apartmentPos.x,0,apartmentPos.z+13);
+player.rotation.y=Math.PI;
+createStoryCharacter("Jason Duval",12,-12,0x35536d,0x303039,0x3a2419,0);
+createStoryCharacter("Lucia Caminos",17,-12,0x9c3f4d,0x252b3b,0x20140f,2);
+
+myCar=createCar('Fiat Egea',0xe7e8e8,0,0,'34 BCK 243',.55,true,true);
+myCar.owned=true;
+
+createCar('BMW M8',0x20242a,-28,15,null,.34);
+createCar('Tofaş Şahin',0xb92e24,24,15,null,.27);
+createCar('Porsche 911',0x1b1b20,-35,-20,null,.39);
+createCar('Ferrari F40',0xb90017,35,-25,null,.42);
+createCar('Lamborghini Huracán',0xe3c300,-50,-25,null,.4);
+createCar('TOGG T10X',0x162d42,52,15,null,.3);
+const patrolA=createCar('Polis',0x172d53,10,-55,null,.38,false,true);policePatrols.push({car:patrolA,baseX:10,baseZ:-55,phase:0,radius:18});
+const patrolB=createCar('Polis',0x172d53,-90,35,null,.34,false,true);policePatrols.push({car:patrolB,baseX:-90,baseZ:35,phase:Math.PI,radius:14});
+for(const ownedName of ownedCarNames){
+ const data=carCatalog.find(v=>v.name===ownedName);
+ if(data&&!cars.some(v=>v.name===ownedName&&v.owned)){
+  const pos=dealershipStores[0]||{x:-105,z:-105};
+  const owned=createCar(data.name,data.color,pos.x+18+Math.random()*3,pos.z+8+Math.random()*4,randomPlate(),data.speed,true,false);
+  owned.owned=true;
+ }
+}
+
+for(let i=0;i<28;i++)createPerson((Math.random()-.5)*190,(Math.random()-.5)*190,i);
+updateMoney();updateStatusHUD();
+buildGunShop();
+buildCarShop();
+buildClothesShop();
+notify('Apartmanının önündesin. Jason ve Lucia’yı bul.');
+$('storyIntro').style.display='flex';
+$('missionHUD').style.display='block';
+animate();
+}
+
+function createTrafficLight(x,z){
+ const pole=mat(0x333b43),housing=mat(0x171c22),off=mat(0x30363c);
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ box(.18,5.5,.18,pole,-8,2.75,-8,g);box(1.0,.3,.3,pole,-7.55,5.25,-8,g);
+ const lamps=[];
+ for(let i=0;i<3;i++){
+  box(.58,.58,.28,housing,-7.55,4.65-i*.72,-8,g);
+  const color=[0xe52b2b,0xf1c52e,0x24d36a][i];
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),new THREE.MeshStandardMaterial({color:0x222222,emissive:color,emissiveIntensity:.05}));
+  bulb.position.set(-7.55,4.65-i*.72,-7.82);g.add(bulb);lamps.push(bulb);
+ }
+ trafficSignals.push({lamps,phase:Math.random()*12});
+}
+function createSea(){
+ const sand=mat(0xd9c18d),water=new THREE.Mesh(new THREE.PlaneGeometry(118,138,24,24),new THREE.MeshStandardMaterial({color:0x168bb5,roughness:.22,metalness:.08,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+ box(118,.25,138,sand,124,-.12,119);
+ water.rotation.x=-Math.PI/2;water.position.set(124,.035,119);scene.add(water);
+ waterZones.push({x:124,z:119,w:116,d:136,type:'sea',surface:water});
+ box(116,2,136,mat(0x123b50),124,-17,119);
+ // Kum sahili ve kıyı şeridi
+ box(18,.18,138,mat(0xe2c995),58,-.12,119);
+ for(let i=0;i<12;i++){const palm=new THREE.Group();scene.add(palm);const px=51+Math.random()*9,pz=55+Math.random()*128;box(.35,4,.35,mat(0x76502e),px,2,pz,palm);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.7,8,7),mat(0x2c7544));crown.position.set(px,4.2,pz);scene.add(crown);}
+}
+function createPool(x,z,w,d){
+ const rim=mat(0xe7e3d6),tile=mat(0x2d8fb0,.25);
+ box(w+2,.55,d+2,rim,x,.05,z);
+ const water=new THREE.Mesh(new THREE.PlaneGeometry(w,d,16,12),new THREE.MeshStandardMaterial({color:0x168fc2,roughness:.18,transparent:true,opacity:.88,side:THREE.DoubleSide}));
+ water.rotation.x=-Math.PI/2;water.position.set(x,.36,z);scene.add(water);
+ waterZones.push({x,z,w,d,type:'pool',surface:water});
+ box(w,1.4,d,mat(0x14566e),x,-1.65,z);
+ for(let i=-w/2+1;i<w/2;i+=3)box(.08,.03,d,tile,x+i,.34,z);
+}
+function inWater(pos){return waterZones.find(a=>Math.abs(pos.x-a.x)<a.w/2&&Math.abs(pos.z-a.z)<a.d/2);}
+
+function makeHumanoid(g,shirt,skin,hairColor=0x30241e,style=0){
+const shirtMat=mat(shirt),pantsMat=mat(0x252b38),skinMat=mat(skin),hairMat=mat(hairColor);
+g.userData.shirtMat=shirtMat;g.userData.hairMat=hairMat;g.userData.hairStyle=style;g.userData.limbs=[];
+const torso=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),shirtMat);
+torso.scale.set(.82,1.35,.72);torso.position.y=1.35;g.add(torso);
+const pelvis=new THREE.Mesh(new THREE.SphereGeometry(.39,12,10),pantsMat);
+pelvis.scale.set(1,.62,.8);pelvis.position.y=.83;g.add(pelvis);
+for(const side of [-1,1]){
+ const leg=new THREE.Group();leg.position.set(side*.2,.7,0);g.add(leg);g.userData.limbs.push({part:leg,type:'leg',side});
+ const thigh=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),pantsMat);thigh.scale.set(.82,2.25,.82);thigh.position.y=-.22;leg.add(thigh);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.13,.42),mat(0x17191d));shoe.position.set(0,-.57,.09);leg.add(shoe);
+ const arm=new THREE.Group();arm.position.set(side*.43,1.78,0);g.add(arm);g.userData.limbs.push({part:arm,type:'arm',side});
+ const sleeve=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),shirtMat);sleeve.scale.set(.82,2.5,.82);sleeve.rotation.z=side*.12;sleeve.position.y=-.3;arm.add(sleeve);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skinMat);hand.position.set(side*.035,-.65,.01);arm.add(hand);
+}
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.22,10),skinMat);neck.position.y=2.05;g.add(neck);
+const head=new THREE.Group();head.position.set(0,2.35,0);g.add(head);g.userData.head=head;
+const face=new THREE.Mesh(new THREE.SphereGeometry(.34,16,14),skinMat);face.scale.set(.82,1.08,.86);head.add(face);
+const earMat=skinMat;
+for(const side of [-1,1]){
+ const ear=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),earMat);ear.position.set(side*.29,-.015,0);head.add(ear);
+ const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(0xf4eee5));eyeWhite.position.set(side*.115,.045,.276);head.add(eyeWhite);
+ const pupil=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),mat(0x171717));pupil.position.set(side*.115,.045,.321);head.add(pupil);
+ const brow=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,.045),hairMat);brow.position.set(side*.115,.13,.28);head.add(brow);
+}
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),skinMat);nose.scale.set(.7,1.2,.8);nose.position.set(0,-.035,.31);head.add(nose);
+const mouth=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.025),mat(0x713e3b));mouth.position.set(0,-.16,.292);head.add(mouth);
+const hairGroup=new THREE.Group();head.add(hairGroup);g.userData.hairGroup=hairGroup;
+applyHairStyle(g,style);
+const shoeLine=new THREE.Mesh(new THREE.BoxGeometry(.56,.045,.04),mat(0x777777));shoeLine.position.set(0,.2,.2);g.add(shoeLine);
+}
+function applyHairStyle(g,style){
+const group=g.userData.hairGroup;if(!group)return;
+while(group.children.length)group.remove(group.children[0]);
+const hm=g.userData.hairMat||mat(0x30241e);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.355,14,10,0,Math.PI*2,0,Math.PI*.57),hm);
+cap.position.y=.16;group.add(cap);
+if(style===1){
+ for(let i=0;i<7;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,6),hm);spike.position.set(Math.sin(i*2.4)*.22,.36,Math.cos(i*2.4)*.18);spike.rotation.x=-.25;group.add(spike);}
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),hm);fringe.scale.set(1,.45,.7);fringe.position.set(0,.14,.25);group.add(fringe);
+}else if(style===2){
+ for(const side of [-1,1]){const lock=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),hm);lock.scale.set(.9,3.3,.9);lock.position.set(side*.25,-.17,-.015);lock.rotation.z=side*.08;group.add(lock);}
+}else if(style===3){
+ const bun=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),hm);bun.position.set(0,.32,-.25);group.add(bun);
+ const front=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),hm);front.scale.set(1,.5,.8);front.position.set(0,.12,.2);group.add(front);
+}else if(style===4){
+ for(let i=0;i<15;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.105,8,7),hm);const a=i*2.4;curl.position.set(Math.cos(a)*.27,.2+Math.sin(i*1.7)*.1,Math.sin(a)*.23);group.add(curl);}
+}else{
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),hm);fringe.scale.set(1,.4,.75);fringe.position.set(0,.14,.22);group.add(fringe);
+}
+g.userData.hairStyle=style;
+}
+function createStoryCharacter(name,x,z,shirt,skin,hair,style){
+const g=new THREE.Group();scene.add(g);makeHumanoid(g,shirt,skin,hair,style);g.position.set(x,0,z);
+const c=document.createElement('canvas');c.width=512;c.height=110;const ctx=c.getContext('2d');
+ctx.fillStyle='rgba(3,12,24,.85)';ctx.fillRect(0,0,512,110);ctx.strokeStyle='#62caff';ctx.lineWidth=5;ctx.strokeRect(3,3,506,104);
+ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText(name.toUpperCase(),256,72);
+const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+sprite.position.y=3.25;sprite.scale.set(4.1,.9,1);g.add(sprite);
+storyCharacters.push({name,group:g,phase:Math.random()*5});
+return g;
+}
+
+function createCar(name,color,x,z,plate,speed,owned=false,police=false){
+const g=new THREE.Group();scene.add(g);g.position.set(x,.2,z);
+const body=mat(color,.38),glass=new THREE.MeshStandardMaterial({color:0x9bc9dc,roughness:.08,metalness:.05,transparent:true,opacity:.24,side:THREE.DoubleSide}),black=mat(0x15191d);
+box(2.35,.62,4.65,body,0,.72,0,g);
+box(2.05,.22,1.15,body,0,1.02,1.45,g);
+box(1.95,.2,1.05,body,0,1.02,-1.55,g);
+// Açık kabin: şeffaf ön/arka ve yan camlar, görünür iç mekân.
+box(1.88,.16,2.18,body,0,1.86,-.15,g);
+const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.82,.58,.045),glass);windshield.position.set(0,1.48,.98);g.add(windshield);
+const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.82,.55,.045),glass);rearGlass.position.set(0,1.48,-1.28);g.add(rearGlass);
+let driverSideWindow=null;for(const side of [-1,1]){const sideGlass=new THREE.Mesh(new THREE.BoxGeometry(.045,.55,1.95),glass);sideGlass.position.set(side*.91,1.48,-.15);g.add(sideGlass);if(side===-1)driverSideWindow=sideGlass;}
+// Basit koltuklar ve ön konsol camdan seçilir.
+for(const sx of [-.48,.48]){box(.58,.16,.62,black,sx,1.05,.15,g);box(.58,.62,.16,black,sx,1.38,-.12,g);}
+box(1.65,.16,.28,black,0,1.03,.72,g);
+box(2.3,.25,.22,black,0,.5,2.34,g);
+box(2.3,.25,.22,black,0,.5,-2.34,g);
+box(.9,.22,.08,black,0,.76,2.47,g);
+const lamp=mat(0xfff1c8,.3),red=mat(0xd32328);
+box(.55,.2,.12,lamp,-.72,.88,2.34,g);
+box(.55,.2,.12,lamp,.72,.88,2.34,g);
+box(.45,.18,.12,red,-.72,.85,-2.34,g);
+box(.45,.18,.12,red,.72,.85,-2.34,g);
+box(.2,.18,.32,body,-1.18,1.3,.55,g);
+box(.2,.18,.32,body,1.18,1.3,.55,g);
+for(const xx of [-1.2,1.2]){
+for(const zz of [-1.5,1.5]){
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,20),black);
+wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.45,zz);g.add(wheel);
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.27,12),mat(0xb9c1c6,.3));
+hub.rotation.z=Math.PI/2;hub.position.set(xx,.45,zz);g.add(hub);
+}
+}
+const pc=document.createElement('canvas');pc.width=512;pc.height=100;
+const ctx=pc.getContext('2d');
+ctx.fillStyle='#eee';ctx.fillRect(0,0,512,100);
+ctx.fillStyle='#111';ctx.font='bold 58px Arial';ctx.textAlign='center';
+ctx.fillText(plate||randomPlate(),256,70);
+const tex=new THREE.CanvasTexture(pc);
+const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.25),new THREE.MeshBasicMaterial({map:tex}));
+pm.position.set(0,.7,2.48);g.add(pm);
+if(police){
+box(.65,.2,.35,mat(0x1878ff),-.4,1.95,-.2,g);
+box(.65,.2,.35,mat(0xe52c36),.4,1.95,-.2,g);
+}
+const car={group:g,name,speed,owned,police,occupied:!owned&&!police&&Math.random()<.48,driver:null,brokenWindow:false,windowPane:driverSideWindow};
+if(car.occupied){const dg=new THREE.Group();makeHumanoid(dg,0x344b68,0xc88f6a,0x30241e,0);dg.scale.set(.43,.43,.43);dg.position.set(-.43,1.03,-.18);dg.rotation.y=Math.PI;g.add(dg);car.driver=dg;}
+cars.push(car);return car;
+}
+function randomPlate(){
+const letters='ABCDEFGHJKLMNPRSTUVYZ';
+return '34 '+letters[Math.floor(Math.random()*letters.length)]+letters[Math.floor(Math.random()*letters.length)]+' '+Math.floor(100+Math.random()*899);
+}
+
+function createPerson(x,z,i){
+const g=new THREE.Group();scene.add(g);
+makeHumanoid(g,[0x315e86,0x8b4938,0x333c48,0x56764c,0x8a7195][i%5],[0xd49b76,0x9c674b,0xe1b58f][i%3],[0x30241e,0x151515,0x8a5a32,0x3b251a][i%4],i%5);
+g.position.set(x,0,z);
+people.push({group:g,phase:Math.random()*6,x,z});
+}
+
+function createClothesStore(x,z){
+const g=new THREE.Group();scene.add(g);
+box(12,7,10,mat(0x3b526e),x,3.5,z,g);
+box(12.5,.5,10.5,mat(0x202b3b),x,7.25,z,g);
+box(4,2.5,.15,mat(0x83c9e8,.3),x,3,z+5.1,g);
+box(3,2.8,.25,mat(0x20252d),x-3,1.4,z+5.2,g);
+box(3,2.8,.25,mat(0x20252d),x+3,1.4,z+5.2,g);
+box(8,1.2,.3,mat(0x152e4c),x,6,z+5.25,g);
+clothesStores.push({x,z,group:g});
+const sign=box(7,.8,.18,mat(0x1d8a61),x,6,z+5.3,g);
+notify('Haritadaki yeşil işaretler kıyafet mağazaları.');
+}
+function createGunStore(x,z){
+ const g=new THREE.Group();scene.add(g);
+ const wall=mat(0x343b46),trim=mat(0x20252d),glass=new THREE.MeshStandardMaterial({color:0x8fc7dc,transparent:true,opacity:.38});
+ box(14,7.5,11,wall,x,3.75,z,g);
+ box(14.5,.55,11.5,trim,x,7.65,z,g);
+ box(5.5,2.7,.16,glass,x,3.1,z+5.58,g);
+ box(3,2.9,.25,trim,x-4,1.45,z+5.7,g);
+ box(3,2.9,.25,trim,x+4,1.45,z+5.7,g);
+ box(12,.35,.35,mat(0xa51d2d),x,6.45,z+5.72,g);
+ // Büyük, kolay fark edilen tabela
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=180;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#151a22';ctx.fillRect(0,0,1024,180);
+ ctx.strokeStyle='#d52d3c';ctx.lineWidth=12;ctx.strokeRect(8,8,1008,164);
+ ctx.fillStyle='#fff';ctx.font='bold 76px Arial';ctx.textAlign='center';ctx.fillText('GUN & PISTOL MARKET',512,116);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(11.5,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas),transparent:false}));
+ sign.position.set(x,5.25,z+5.92);g.add(sign);
+ gunStores.push({x,z,group:g});
+}
+
+function createDealership(x,z){
+ const g=new THREE.Group();scene.add(g);
+ box(22,7.5,15,mat(0x9aa9b4),x,3.75,z,g);
+ box(22.5,.55,15.5,mat(0x202a35),x,7.8,z,g);
+ const glass=new THREE.MeshStandardMaterial({color:0x9ddcf1,transparent:true,opacity:.3,roughness:.12});
+ box(18,4.5,.16,glass,x,3.5,z+7.58,g);
+ box(22,.35,.3,mat(0x176fc0),x,6.7,z+7.75,g);
+ const cv=document.createElement('canvas');cv.width=900;cv.height=150;const cx=cv.getContext('2d');
+ cx.fillStyle='#102b48';cx.fillRect(0,0,900,150);cx.fillStyle='#fff';cx.font='bold 72px Arial';cx.textAlign='center';cx.fillText('VICE CITY AUTO',450,100);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(15,2.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));sign.position.set(x,6,z+7.9);g.add(sign);
+ dealershipStores.push({x,z,group:g});
+ // Galeri vitrininde üç sergilik araç; bunlar satın alınmadan kullanılamaz.
+ const display=[['Fiat Egea',0xe7e8e8,-6],['BMW M8',0x20242a,0],['Porsche 911',0x1b1b20,6]];
+ display.forEach(([name,color,dx])=>{const v=createCar(name,color,x+dx,z+2,randomPlate(),.4,false,false);v.occupied=false;v.displayOnly=true;cars.pop();});
+}
+function createPropertyOffice(x,z){
+ const g=new THREE.Group();scene.add(g);
+ box(12,5.5,10,mat(0xd7c6a1),x,2.75,z,g);box(12.5,.45,10.5,mat(0x42566b),x,5.75,z,g);
+ box(5,2.8,.16,new THREE.MeshStandardMaterial({color:0x9bdcf2,transparent:true,opacity:.35}),x,2.8,z+5.08,g);
+ box(8,.5,.25,mat(0x2b704b),x,4.8,z+5.2,g);
+ const cv=document.createElement('canvas');cv.width=800;cv.height=140;const cx=cv.getContext('2d');cx.fillStyle='#173a2b';cx.fillRect(0,0,800,140);cx.fillStyle='#fff';cx.font='bold 65px Arial';cx.textAlign='center';cx.fillText('KONUT OFİSİ',400,94);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));sign.position.set(x,4.8,z+5.35);g.add(sign);
+ propertyOffices.push({x,z,group:g});
+}
+function openDealer(){buildCarShop();$('dealerPanel').style.display='block';}
+function closeDealer(){$('dealerPanel').style.display='none';}
+function openPropertyOffice(){
+ $('propertyPanel').style.display='block';
+ $('buyApartmentBtn').textContent=apartmentOwned?'DAİRE ZATEN SENİN':'DAİREYİ SATIN AL';
+ $('buyApartmentBtn').disabled=apartmentOwned;
+}
+function closePropertyOffice(){$('propertyPanel').style.display='none';}
+function buyApartment(){
+ const price=250000;if(apartmentOwned){notify('Bu daire zaten senin.');return;}
+ if(money<price){notify('Daire için paran yetmiyor!');return;}
+ money-=price;apartmentOwned=true;updateMoney();openPropertyOffice();notify('Apartman dairesini satın aldın! Artık içeri girebilirsin.');
+}
+
+function createHairStore(x,z){
+const g=new THREE.Group();scene.add(g);
+box(12,7,10,mat(0x684b73),x,3.5,z,g);
+box(12.5,.5,10.5,mat(0x25202f),x,7.25,z,g);
+box(4,2.5,.15,mat(0x9ed9ed,.25),x,3,z+5.1,g);
+box(8,1.2,.3,mat(0x8a3c9d),x,6,z+5.25,g);
+hairStores.push({x,z,group:g});
+}
+
+function buildCarShop(){
+const shop=$('carShop');shop.innerHTML='';
+carCatalog.forEach((car,index)=>{
+const card=document.createElement('div');card.className='shopCard';
+card.innerHTML=`
+<h3>🚘 ${car.name}</h3>
+<p>Fiyat: <b style="color:#64ff9a">$ ${car.price.toLocaleString('tr-TR')}</b></p>
+<p>Durum: ${cars.some(c=>c.name===car.name&&c.owned)?'Satın alındı':'Satılık'}</p>
+<button>${cars.some(c=>c.name===car.name&&c.owned)?'ZATEN SENİN':'SATIN AL'}</button>`;
+card.querySelector('button').onclick=()=>buyCar(index);
+shop.appendChild(card);
+});
+}
+function buildClothesShop(){
+const shop=$('clothesShop');shop.innerHTML='';
+clothes.forEach((item,index)=>{
+const card=document.createElement('div');card.className='shopCard';
+card.innerHTML=`
+<h3>${item.emoji} ${item.name}</h3>
+<p>Fiyat: <b style="color:#64ff9a">$ ${item.price.toLocaleString('tr-TR')}</b></p>
+<button>KIYAFETİ GİY</button>`;
+card.querySelector('button').onclick=()=>buyClothes(index);
+shop.appendChild(card);
+});
+}
+function buyCar(index){
+const data=carCatalog[index];
+if(ownedCarNames.includes(data.name)||cars.some(c=>c.name===data.name&&c.owned)){notify('Bu araba zaten senin!');return;}
+if(money<data.price){notify('Yeterli paran yok!');return;}
+money-=data.price;ownedCarNames.push(data.name);updateMoney();
+const dealer=dealershipStores[0]||{x:-105,z:-105};
+const spawnX=dealer.x+18+(ownedCarNames.length%2)*3,spawnZ=dealer.z+10;
+const newCar=createCar(data.name,data.color,spawnX,spawnZ,randomPlate(),data.speed,true,false);
+newCar.owned=true;myCar=newCar;createDeliveryNPC(spawnX-4,spawnZ-3,data.name);
+buildCarShop();notify(data.name+' satın alındı! Galerinin önünde teslim edildi.');
+}
+function createDeliveryNPC(x,z,name){
+const g=new THREE.Group();scene.add(g);
+makeHumanoid(g,0x238b55,0xc88f6a);
+g.position.set(x,0,z);
+deliveryNPCs.push({group:g,name});
+}
+function buyClothes(index){
+const item=clothes[index];
+if(index!==0&&money<item.price){
+notify('Bu kıyafet için paran yetmiyor!');return;
+}
+if(index!==0)money-=item.price;
+currentClothes=index;
+if(player&&player.userData.shirtMat){
+player.userData.shirtMat.color.setHex(item.color);
+}
+updateMoney();
+$('clothesPreview').textContent=item.emoji;
+notify(item.name+' giyildi!');
+}
+
+function readPad(p){
+const dz=v=>Math.abs(v)<.18?0:v;
+const lx=dz(p.axes[0]||0),ly=dz(p.axes[1]||0);
+const rx=dz(p.axes[2]||0),ry=dz(p.axes[3]||0);
+if(inCar){
+padDrive.gas=p.buttons[7]?.value||0;
+padDrive.brake=p.buttons[6]?.value||0;
+padDrive.steer=lx;
+}else{
+movePlayer(lx,ly);
+}
+yaw-=rx*.035;
+pitch=Math.max(-.75,Math.min(.3,pitch+ry*.02));
+}
+function movePlayer(x,z){
+if(!player)return;
+const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+const v=f.multiplyScalar(-z).add(r.multiplyScalar(x));
+if(v.length()>1)v.normalize();
+const wet=!!inWater(player.position);const next=player.position.clone().addScaledVector(v,wet?.085:.16);
+if(!collides(next))player.position.copy(next);
+if(v.length()>.02)player.rotation.y=Math.atan2(v.x,v.z);
+}
+function collides(pos){
+if(insideApartment){
+ const ax=apartmentPos.x,az=apartmentPos.z;
+ if(pos.x<ax-8.5||pos.x>ax+8.5||pos.z<az-7.5||pos.z>az+10.5)return true;
+ // Dış duvarlar ve odaları ayıran iç duvarlar.
+ if(pos.z>az+7.5&&Math.abs(pos.x-ax)>1.8)return true;
+ const insideY=(player?player.position.y:0);
+ const wallA=Math.abs(pos.x-(ax-2.2))<.55 && Math.abs(pos.z-(az+4.5))<3.7;
+ const wallB=Math.abs(pos.z-(az+1.3))<.5 && Math.abs(pos.x-(ax+5.8))<3.2;
+ if(wallA||wallB)return true;
+ return false;
+}
+if(Math.abs(pos.x)>165||Math.abs(pos.z)>165)return true;
+for(const b of buildings){
+if(Math.abs(pos.x-b.x)<b.w/2+.8&&Math.abs(pos.z-b.z)<b.d/2+.8)return true;
+}
+return false;
+}
+function driveCar(gas,brake,steer){
+if(!activeCar)return;
+const max=activeCar.speed;
+carSpeed+=gas*.009;carSpeed-=brake*.009;
+carSpeed=Math.max(-max*.45,Math.min(max,carSpeed));
+carSpeed*=.994;
+activeCar.group.rotation.y-=steer*.025;
+const dir=new THREE.Vector3(Math.sin(activeCar.group.rotation.y),0,Math.cos(activeCar.group.rotation.y));
+const next=activeCar.group.position.clone().addScaledVector(dir,carSpeed);
+if(!collides(next))activeCar.group.position.copy(next);else carSpeed=0;
+player.position.copy(activeCar.group.position);
+}
+
+function breakWindowEffect(car){
+ const pos=car.group.localToWorld(new THREE.Vector3(-.94,1.52,.25));
+ if(car.windowPane){car.group.remove(car.windowPane);car.windowPane=null;}
+ const glassMat=new THREE.MeshBasicMaterial({color:0xbcecff,transparent:true,opacity:.9,side:THREE.DoubleSide});
+ for(let i=0;i<12;i++){
+  const shard=new THREE.Mesh(new THREE.TetrahedronGeometry(.09+Math.random()*.07),glassMat);
+  shard.position.copy(pos);shard.userData.v=new THREE.Vector3((Math.random()-.5)*.16,.06+Math.random()*.16,(Math.random()-.5)*.16);scene.add(shard);
+  window.setTimeout(()=>{scene.remove(shard);shard.geometry.dispose();},650);
+ }
+}
+function startCarTheft(car){
+ if(carTheft||!car)return;
+ if(car.occupied){
+  if(car.driver){car.group.remove(car.driver);car.driver=null;}car.occupied=false;
+  notify('Sürücü tepki göstererek araçtan indi!');
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('FUCK YOU!');u.lang='en-US';u.rate=1.05;window.speechSynthesis.speak(u);}
+  addStars(2);enterStolenCar(car);return;
+ }
+ carTheft={car,time:0,duration:1.05};
+ notify('Aracın camına dirsekle vuruyorsun...');
+ if(player&&player.userData.limbs){const arm=player.userData.limbs.find(l=>l.type==='arm'&&l.side===1);if(arm)arm.part.rotation.x=-1.15;}
+}
+function enterStolenCar(car){
+ activeCar=car;inCar=true;player.visible=false;carSpeed=0;
+ $('vehicleName').textContent=car.name;$('vehicleName').style.opacity=1;
+ notify(car.name+' aracını aldın!');
+}
+function updateCarTheft(dt){
+ if(!carTheft)return;
+ carTheft.time+=dt;
+ if(carTheft.time>=carTheft.duration){
+  const car=carTheft.car;breakWindowEffect(car);car.brokenWindow=true;addStars(2);
+  if(player&&player.userData.limbs){const arm=player.userData.limbs.find(l=>l.type==='arm'&&l.side===1);if(arm)arm.part.rotation.x=0;}
+  carTheft=null;enterStolenCar(car);
+ }
+}
+
+function animateApartmentDoor(open,done){
+ if(!apartmentDoor||doorAnimating){if(done)done();return}
+ doorAnimating=true;const from=apartmentDoor.rotation.y,to=open?-1.18:0,start=performance.now(),duration=320;
+ function frame(now){const t=Math.min(1,(now-start)/duration);const eased=t*t*(3-2*t);apartmentDoor.rotation.y=from+(to-from)*eased;if(t<1)requestAnimationFrame(frame);else{doorAnimating=false;if(done)done();}}
+ requestAnimationFrame(frame);
+}
+function interact(){
+if(!insideApartment&&!storyMissionDone&&storyCharacters.length){
+const near=storyCharacters.find(c=>player.position.distanceTo(c.group.position)<5);
+if(near){
+storyMissionDone=true;
+$('missionHUD').innerHTML='<b>GÖREV TAMAMLANDI</b><br>Jason ve Lucia ile tanıştın. <small>Leonida’daki komplonun izini sürmeye devam et.</small>';
+notify('Jason: “Lucia, artık birlikte hareket etmeliyiz.” Lucia: “Önce neler döndüğünü öğrenelim.”');
+return;
+}
+}
+if(insideApartment){
+if(nearElevator()){openElevator();return}
+if(currentFloor===1&&nearApartmentDoor()){
+ if(doorAnimating)return;
+ animateApartmentDoor(true,()=>{insideApartment=false;player.position.set(apartmentPos.x,0,apartmentPos.z+13);setTimeout(()=>animateApartmentDoor(false),250);notify('Apartmandan çıktın');});return;
+}
+notify('Burada etkileşim yok');return;
+}
+for(const office of propertyOffices){
+if(Math.hypot(player.position.x-office.x,player.position.z-(office.z+7))<12||Math.hypot(player.position.x-office.x,player.position.z-office.z)<10){openPropertyOffice();return;}
+}
+for(const dealer of dealershipStores){
+if(Math.hypot(player.position.x-dealer.x,player.position.z-(dealer.z+10))<14||Math.hypot(player.position.x-dealer.x,player.position.z-dealer.z)<12){openDealer();return;}
+}
+if(nearApartmentDoor()){
+if(!apartmentOwned){notify('Önce Konut Ofisi’nden bu daireyi satın almalısın.');return;}
+if(doorAnimating)return;
+animateApartmentDoor(true,()=>{insideApartment=true;player.position.set(apartmentPos.x,0,apartmentPos.z);setTimeout(()=>animateApartmentDoor(false),250);notify('Apartmana girdin');});return;
+}
+for(const store of clothesStores){
+if(Math.hypot(player.position.x-store.x,player.position.z-store.z)<12){
+openClothes();return;
+}
+}
+for(const store of hairStores){
+if(Math.hypot(player.position.x-store.x,player.position.z-store.z)<12){
+openHair();return;
+}
+}
+for(const store of gunStores){
+if(Math.hypot(player.position.x-store.x,player.position.z-(store.z+6))<11 || Math.hypot(player.position.x-store.x,player.position.z-store.z)<10){
+openGunShop();return;
+}
+}
+if(inCar){
+inCar=false;player.visible=true;
+player.position.set(activeCar.group.position.x+3,0,activeCar.group.position.z);
+notify(activeCar.name+' aracından indin');
+activeCar=null;carSpeed=0;$('vehicleName').style.opacity=0;return;
+}
+let closest=null,best=5;
+for(const c of cars){
+if(c.police)continue;
+const d=player.position.distanceTo(c.group.position);
+if(d<best){best=d;closest=c}
+}
+if(!closest){notify('Yakında araç veya mağaza yok');return}
+if(!closest.owned){startCarTheft(closest);return;}
+activeCar=closest;inCar=true;player.visible=false;carSpeed=0;
+$('vehicleName').textContent=activeCar.name;$('vehicleName').style.opacity=1;
+notify(activeCar.name+' aracına bindin');
+}
+function nearApartmentDoor(){
+return Math.hypot(player.position.x-apartmentPos.x,player.position.z-(apartmentPos.z+10))<5;
+}
+function nearElevator(){
+return insideApartment&&Math.hypot(player.position.x-(apartmentPos.x+7),player.position.z-(apartmentPos.z-3))<5;
+}
+function openElevator(){
+$('elevatorPanel').style.display='block';
+const f=$('floorButtons');f.innerHTML='';
+for(let i=1;i<=6;i++){
+const b=document.createElement('button');b.className='floorBtn';b.textContent=i+'. KAT';
+b.onclick=()=>goFloor(i);f.appendChild(b);
+}
+}
+function goFloor(n){
+currentFloor=n;$('elevatorPanel').style.display='none';
+player.position.set(apartmentPos.x+7,(n-1)*3,apartmentPos.z-5);
+notify(n+'. kata geldin');
+}
+function closeElevator(){$('elevatorPanel').style.display='none'}
+function addStars(n){
+stars=Math.min(5,stars+n);$('stars').textContent='★'.repeat(stars)+'☆'.repeat(5-stars);starTimer=60;
+}
+function toggleWheel(){
+if(current!=='game'||isPaused())return;
+$('wheel').style.display=$('wheel').style.display==='block'?'none':'block';
+}
+function closeWheel(){$('wheel').style.display='none'}
+function selectItem(i){
+selectedItem=i;$('selectedItem').textContent='Seçili: '+itemNames[i];
+document.querySelectorAll('.wheelgrid button').forEach((b,n)=>b.classList.toggle('active',n===i));
+closeWheel();
+if(i===1)openPhone();
+else notify(itemNames[i]+' seçildi');
+}
+document.querySelectorAll('.wheelgrid button').forEach((b,i)=>b.onclick=()=>selectItem(i));
+
+function buildGunShop(){
+ const shop=$('gunShop');shop.innerHTML='';
+ weaponCatalog.forEach((w,i)=>{const card=document.createElement('div');card.className='shopCard';const owned=ownedWeapons.includes(w[0]);card.innerHTML=`<h3>${i+1}. ${w[0]}</h3><p>Oyun içi ekipman</p><b>$ ${w[1].toLocaleString('tr-TR')}</b><button ${owned?'disabled':''}>${owned?'SATIN ALINDI':'SATIN AL'}</button>`;card.querySelector('button').onclick=()=>{if(money<w[1]){notify('Yeterli paran yok!');return}money-=w[1];ownedWeapons.push(w[0]);updateMoney();buildGunShop();notify(w[0]+' satın alındı.');};shop.appendChild(card);});
+}
+function openGunShop(){buildGunShop();$('gunPanel').style.display='block';}
+function closeGunShop(){$('gunPanel').style.display='none';}
+function updateStatusHUD(){if($('healthBar'))$('healthBar').style.width=health+'%';if($('staminaBar'))$('staminaBar').style.width=stamina+'%';if($('hungerBar'))$('hungerBar').style.width=hunger+'%';}
+
+function taxiDestinations(){
+ const list=[
+  {name:'Apartman',x:apartmentPos.x,z:apartmentPos.z+13},
+  {name:'Vice City Auto Galeri',x:-105,z:-94},
+  {name:'Konut Ofisi',x:53,z:50},
+  {name:'GUN & PISTOL MARKET',x:105,z:-99},
+  {name:'Kıyafet Mağazası',x:-30,z:36},
+  {name:'Saç Salonu',x:-75,z:-39},
+  {name:'Jason ve Lucia',x:15,z:-12},
+  {name:'Sahil',x:0,z:-145},
+  {name:'Havuz',x:78,z:72}
+ ];return list;
+}
+function taxiFareFor(dest){
+ const from=insideApartment?new THREE.Vector3(apartmentPos.x,0,apartmentPos.z+13):(player?player.position:new THREE.Vector3());
+ const d=Math.hypot(dest.x-from.x,dest.z-from.z);
+ return Math.max(50,Math.min(300,Math.round(50+d*1.05)));
+}
+function buildTaxiPanel(){
+ const sel=$('taxiDestination');if(!sel)return;sel.innerHTML='';
+ taxiDestinations().forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=d.name;sel.appendChild(o);});updateTaxiFare();
+}
+function updateTaxiFare(){
+ const sel=$('taxiDestination');if(!sel)return;const d=taxiDestinations()[Number(sel.value)||0];
+ const fare=d?taxiFareFor(d):50;$('taxiFare').textContent='Ücret: $'+fare;
+}
+function openPhone(){closeWheel();$('phonePanel').style.display='block';buildTaxiPanel();}
+function callTaxi(){
+ if(taxiRide){notify('Zaten bir taksi yolculuğun devam ediyor.');return;}
+ const dest=taxiDestinations()[Number($('taxiDestination').value)||0];if(!dest)return;
+ const fare=taxiFareFor(dest);if(money<fare){notify('Taksi ücretini karşılayacak paran yok!');return;}
+ money-=fare;updateMoney();closePhone();
+ if(insideApartment){insideApartment=false;player.position.set(apartmentPos.x,0,apartmentPos.z+13);}
+ const start=player.position.clone();const spawn=start.clone().add(new THREE.Vector3(10,0,8));
+ const taxi=createCar('Taksi',0xf2c522,spawn.x,spawn.z,randomPlate(),.34,false,false);
+ taxi.occupied=true;
+ if(!taxi.driver){const dg=new THREE.Group();makeHumanoid(dg,0x26394c,0xc88f6a,0x211a17,0);dg.scale.set(.43,.43,.43);dg.position.set(-.43,1.03,-.18);dg.rotation.y=Math.PI;taxi.group.add(dg);taxi.driver=dg;}
+ taxiRide={car:taxi,dest:new THREE.Vector3(dest.x,0,dest.z),phase:'pickup',fare};
+ notify('Taksi çağrıldı! Şoför bulunduğun konuma geliyor.');
+}
+function updateTaxiRide(dt){
+ if(!taxiRide)return;const ride=taxiRide,car=ride.car;
+ const target=ride.phase==='pickup'?player.position:ride.dest;
+ const dx=target.x-car.group.position.x,dz=target.z-car.group.position.z;
+ const dist=Math.hypot(dx,dz);
+ if(dist<2.2){
+  if(ride.phase==='pickup'){
+   ride.phase='driving';inCar=true;activeCar=car;player.visible=false;carSpeed=0;notify('Taksiye bindin. Şoför yola çıktı.');
+  }else{
+   player.visible=true;inCar=false;activeCar=null;player.position.set(ride.dest.x,0,ride.dest.z);
+   scene.remove(car.group);const i=cars.indexOf(car);if(i>=0)cars.splice(i,1);taxiRide=null;carSpeed=0;notify('Hedefe ulaştın. Taksi ücreti: $'+ride.fare);return;
+  }
+ }
+ const speed=ride.phase==='pickup'?9:12;car.group.rotation.y=Math.atan2(dx,dz);
+ const step=Math.min(dist,speed*dt);car.group.position.x+=dx/(dist||1)*step;car.group.position.z+=dz/(dist||1)*step;
+ if(ride.phase==='driving')player.position.copy(car.group.position);
+}
+
+function closePhone(){$('phonePanel').style.display='none'}
+function openClothes(){
+$('clothesPanel').style.display='block';
+buildClothesShop();
+}
+function closeClothes(){$('clothesPanel').style.display='none'}
+function openHair(){
+$('hairPanel').style.display='block';buildHairShop();
+}
+function closeHair(){$('hairPanel').style.display='none'}
+function buildHairShop(){
+const shop=$('hairShop');shop.innerHTML='';
+hairStyles.forEach((item,index)=>{
+const card=document.createElement('div');card.className='shopCard';
+card.innerHTML=`<h3>${item.emoji} ${item.name}</h3><p>Fiyat: <b style="color:#64ff9a">$ ${item.price.toLocaleString('tr-TR')}</b></p><button>BU SAÇI SEÇ</button>`;
+card.querySelector('button').onclick=()=>buyHair(index);shop.appendChild(card);
+});
+}
+function buyHair(index){
+const item=hairStyles[index];
+if(money<item.price){notify('Bu saç modeli için paran yetmiyor!');return;}
+money-=item.price;currentHair=index;
+if(player)applyHairStyle(player,item.style);
+updateMoney();$('hairPreview').textContent=item.emoji;
+notify(item.name+' saç modeli yapıldı!');closeHair();
+}
+function closeStoryIntro(){
+$('storyIntro').style.display='none';
+notify('Görev başladı: Jason ve Lucia ile buluş.');
+}
+
+function isPaused(){
+return $('pause').style.display==='block'||
+$('mapPanel').style.display==='block'||
+$('settingsPanel').style.display==='block'||
+$('elevatorPanel').style.display==='block'||
+$('phonePanel').style.display==='block'||
+$('dealerPanel').style.display==='block'||
+$('propertyPanel').style.display==='block'||
+$('clothesPanel').style.display==='block'||
+$('hairPanel').style.display==='block'||
+$('gunPanel').style.display==='block'||
+$('storyIntro').style.display==='flex';
+}
+function pauseGame(){
+if(current!=='game')return;
+closeWheel();$('pause').style.display='block';
+}
+function resumeGame(){
+$('pause').style.display='none';
+$('mapPanel').style.display='none';
+$('settingsPanel').style.display='none';
+$('elevatorPanel').style.display='none';
+$('phonePanel').style.display='none';
+$('dealerPanel').style.display='none';
+$('propertyPanel').style.display='none';
+$('clothesPanel').style.display='none';
+if(clock3)clock3.getDelta();
+}
+function openMap(){
+$('pause').style.display='none';$('mapPanel').style.display='block';drawMap($('bigMap'));
+}
+function closeMap(){$('mapPanel').style.display='none';$('pause').style.display='block'}
+function openSettings(){$('pause').style.display='none';$('settingsPanel').style.display='block'}
+function closeSettings(){$('settingsPanel').style.display='none';$('pause').style.display='block'}
+function backToMenu(){
+$('pause').style.display='none';$('mapPanel').style.display='none';$('settingsPanel').style.display='none';
+show('menu');gameStarted=false;inCar=false;activeCar=null;
+}
+
+function drawMap(canvas){
+if(!canvas||!scene)return;
+const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+c.fillStyle='#183047';c.fillRect(0,0,w,h);
+c.strokeStyle='#8799a6';c.lineWidth=10;
+for(let i=80;i<w;i+=150){
+c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke();
+c.beginPath();c.moveTo(0,i*.68);c.lineTo(w,i*.68);c.stroke();
+}
+c.fillStyle='#e8d3b0';c.fillRect(w*.52,h*.48,80,60);
+c.fillStyle='#fff';c.font='20px Arial';c.fillText(apartmentOwned?'APARTMANIN':'SATILIK APARTMAN',w*.52,h*.46);
+const pos=inCar&&activeCar?activeCar.group.position:player.position;
+const px=w/2+pos.x*1.1*mapZoom,pz=h/2+pos.z*.85*mapZoom;
+c.fillStyle='#ff4b54';c.beginPath();c.arc(px,pz,10,0,Math.PI*2);c.fill();
+if(myCar){
+c.fillStyle='#54baff';
+c.beginPath();
+c.arc(w/2+myCar.group.position.x*1.1*mapZoom,h/2+myCar.group.position.z*.85*mapZoom,9,0,Math.PI*2);
+c.fill();
+c.fillStyle='#fff';
+c.fillText(myCar.name,w/2+myCar.group.position.x*1.1+12,h/2+myCar.group.position.z*.85);
+}
+c.fillStyle='#ffe06a';c.beginPath();c.arc(w*.52+30,h*.48+30,9,0,Math.PI*2);c.fill();
+c.fillStyle='#fff';c.fillText('Sen',px+13,pz);
+c.fillText('Apartman',w*.52+30,h*.48+52);
+storyCharacters.forEach((ch,i)=>{c.fillStyle='#39c8ff';c.beginPath();c.arc(w/2+ch.group.position.x*1.1*mapZoom,h/2+ch.group.position.z*.85*mapZoom,10,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.fillText(ch.name,w/2+ch.group.position.x*1.1+12,h/2+ch.group.position.z*.85);});
+clothesStores.forEach(s=>{
+c.fillStyle='#54ff86';c.beginPath();
+c.arc(w/2+s.x*1.1*mapZoom,h/2+s.z*.85*mapZoom,8,0,Math.PI*2);c.fill();
+c.fillStyle='#fff';c.fillText('KIYAFET',w/2+s.x*1.1+10,h/2+s.z*.85);
+});
+hairStores.forEach(s=>{c.fillStyle='#df83ff';c.beginPath();c.arc(w/2+s.x*1.1*mapZoom,h/2+s.z*.85*mapZoom,8,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.fillText('SAÇ',w/2+s.x*1.1+10,h/2+s.z*.85);});
+gunStores.forEach(s=>{const gx=w/2+s.x*1.1*mapZoom,gz=h/2+s.z*.85*mapZoom;c.fillStyle='#ff394b';c.beginPath();c.arc(gx,gz,12,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='bold 15px Arial';c.fillText('🔫 GUN & PISTOL MARKET',gx+15,gz-8);});
+dealershipStores.forEach(s=>{const x=w/2+s.x*1.1*mapZoom,y=h/2+s.z*.85*mapZoom;c.fillStyle='#4ab6ff';c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='bold 15px Arial';c.fillText('🚘 GALERİ',x+14,y-8);});
+propertyOffices.forEach(s=>{const x=w/2+s.x*1.1*mapZoom,y=h/2+s.z*.85*mapZoom;c.fillStyle='#5ad77b';c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='bold 15px Arial';c.fillText('🏠 KONUT OFİSİ',x+14,y-8);});
+}
+
+function changeMapZoom(delta){mapZoom=Math.max(.55,Math.min(2.2,mapZoom+delta));drawMap($('bigMap'));}
+function drawRadar(){
+const c=$('radarCanvas').getContext('2d'),w=256,h=256;
+c.clearRect(0,0,w,h);c.fillStyle='#142c3d';c.fillRect(0,0,w,h);
+c.save();c.translate(128,128);c.scale(1,-1);
+const pos=inCar&&activeCar?activeCar.group.position:player.position;
+c.strokeStyle='#8498a8';c.lineWidth=8;
+for(let i=-2;i<=2;i++){
+c.beginPath();c.moveTo(i*60,-128);c.lineTo(i*60,128);c.stroke();
+c.beginPath();c.moveTo(-128,i*60);c.lineTo(128,i*60);c.stroke();
+}
+function dot(x,z,color,size=7){
+c.fillStyle=color;c.beginPath();c.arc((x-pos.x)*2.2,(z-pos.z)*2.2,size,0,Math.PI*2);c.fill();
+}
+if(myCar)dot(myCar.group.position.x,myCar.group.position.z,'#45baff',8);
+dot(apartmentPos.x,apartmentPos.z,'#ffd34e',7);
+clothesStores.forEach(s=>dot(s.x,s.z,'#54ff86',7));
+hairStores.forEach(s=>dot(s.x,s.z,'#df83ff',7));
+dealershipStores.forEach(s=>dot(s.x,s.z,'#4ab6ff',8));
+propertyOffices.forEach(s=>dot(s.x,s.z,'#5ad77b',8));
+storyCharacters.forEach(ch=>dot(ch.group.position.x,ch.group.position.z,'#35caff',8));
+c.fillStyle='#ff4c59';c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();
+c.restore();
+}
+
+function animate(){
+if(current!=='game'){gameStarted=false;return}
+requestAnimationFrame(animate);
+const dt=Math.min(clock3.getDelta(),.04);
+if(!isPaused()&&$('wheel').style.display!=='block'){
+updateCarTheft(dt);
+if(taxiRide){updateTaxiRide(dt);}
+else if(carTheft){ /* kısa animasyon sırasında karakter yerinde kalır */ }
+else if(!inCar){
+let x=0,z=0;
+if(keys.KeyW||keys.ArrowUp)z-=1;
+if(keys.KeyS||keys.ArrowDown)z+=1;
+if(keys.KeyA||keys.ArrowLeft)x-=1;
+if(keys.KeyD||keys.ArrowRight)x+=1;
+if(x||z){movePlayer(x,z);if(keys.ShiftLeft||keys.ShiftRight)stamina=Math.max(0,stamina-.35);else stamina=Math.min(100,stamina+.16);}else stamina=Math.min(100,stamina+.25);
+hunger=Math.max(0,hunger-dt*.018);if(hunger===0)health=Math.max(1,health-dt*.03);updateStatusHUD();if(Math.floor(clock3.elapsedTime)%8===0)
+vertical-=.012;player.position.y+=vertical;
+if(player.position.y<=0){player.position.y=0;vertical=0;onGround=true}
+}else{
+let gas=padDrive.gas,brake=padDrive.brake,steer=padDrive.steer;
+if(keys.KeyW||keys.ArrowUp)gas=1;
+if(keys.KeyS||keys.ArrowDown)brake=1;
+if(keys.KeyA||keys.ArrowLeft)steer=-1;
+if(keys.KeyD||keys.ArrowRight)steer=1;
+driveCar(gas,brake,steer);
+$('speed').textContent=Math.round(Math.abs(carSpeed)*190)+' MPH';
+}
+if(!inCar)$('speed').textContent='0 MPH';
+ const wetArea=!inCar&&!insideApartment?inWater(player.position):null;
+ swimming=!!wetArea;
+ if(swimming){
+  swimClock+=dt*5;player.position.y=.48+Math.sin(swimClock)*.09;
+  for(const limb of (player.userData.limbs||[])){
+   limb.part.rotation.x=limb.type==='arm'?Math.sin(swimClock+(limb.side>0?Math.PI:0))*.7:Math.cos(swimClock+(limb.side>0?Math.PI:0))*.35;
+  }
+  if(!player.userData.wasSwimming)notify('Yüzüyorsun! Hareket ederek yüzebilirsin.');
+ }else if(player){
+  if(player.userData.wasSwimming){player.position.y=0;for(const limb of (player.userData.limbs||[]))limb.part.rotation.x=0;}
+ }
+ if(player)player.userData.wasSwimming=swimming;
+ // Trafik ışıkları sırayla kırmızı, sarı ve yeşil yanar.
+ for(const sig of trafficSignals){sig.phase+=dt;const t=sig.phase%12;const active=t<5?0:t<6.2?1:2;sig.lamps.forEach((lamp,i)=>lamp.material.emissiveIntensity=i===active?1.8:.04);}
+ for(const patrol of policePatrols){patrol.phase+=dt*.22;const a=patrol.phase;patrol.car.group.position.x=patrol.baseX+Math.cos(a)*patrol.radius;patrol.car.group.position.z=patrol.baseZ+Math.sin(a)*patrol.radius;patrol.car.group.rotation.y=-a;}
+ if(!storyMissionDone&&storyCharacters[0]&&player){const dx=storyCharacters[0].group.position.x-player.position.x,dz=storyCharacters[0].group.position.z-player.position.z;$('missionArrow').style.transform=`translateX(-50%) rotate(${Math.atan2(dx,-dz)}rad)`;}else{$('missionArrow').style.transform='translateX(-50%)';}
+ for(const zone of waterZones){zone.surface.position.y=(zone.type==='sea'?.035:.36)+Math.sin(clock3.elapsedTime*1.4+zone.x)*.025;zone.surface.rotation.z=Math.sin(clock3.elapsedTime*.7+zone.z)*.003;}
+
+
+for(const p of people){
+p.phase+=dt*.45;
+p.group.position.x=p.x+Math.sin(p.phase)*1.1;
+p.group.position.z=p.z+Math.cos(p.phase*.7)*1.1;
+p.group.rotation.y=Math.sin(p.phase)*.3;
+p.group.position.y=Math.abs(Math.sin(p.phase*2))*.025;
+}
+for(const ch of storyCharacters){
+ch.phase+=dt*.7;
+ch.group.rotation.y=Math.sin(ch.phase)*.08;
+}
+if(stars>0){
+starTimer-=dt;
+if(starTimer<=0){
+stars=Math.max(0,stars-1);
+$('stars').textContent='★'.repeat(stars)+'☆'.repeat(5-stars);
+starTimer=60;
+}
+}
+}
+const target=inCar&&activeCar?activeCar.group.position:player.position;
+const dist=inCar?10:7;
+const camTarget=new THREE.Vector3(target.x+Math.sin(yaw)*dist,target.y+(inCar?4:3.5)-pitch*5,target.z+Math.cos(yaw)*dist);
+camera.position.lerp(camTarget,.12);
+camera.lookAt(target.x,target.y+(inCar?1.3:1.6),target.z);
+drawRadar();
+if($('mapPanel').style.display==='block')drawMap($('bigMap'));
+renderer.render(scene,camera);
+}
+
+window.addEventListener('keydown',e=>{
+keys[e.code]=true;
+if(e.code==='Escape'){
+if($('mapPanel').style.display==='block'){closeMap();return}
+if($('settingsPanel').style.display==='block'){closeSettings();return}
+if($('elevatorPanel').style.display==='block'){closeElevator();return}
+if($('phonePanel').style.display==='block'){closePhone();return}
+if($('dealerPanel').style.display==='block'){closeDealer();return}
+if($('propertyPanel').style.display==='block'){closePropertyOffice();return}
+if($('clothesPanel').style.display==='block'){closeClothes();return}
+if($('hairPanel').style.display==='block'){closeHair();return}
+if($('gunPanel').style.display==='block'){closeGunShop();return}
+if($('storyIntro').style.display==='flex'){closeStoryIntro();return}
+if($('pause').style.display==='block'){resumeGame();return}
+if(current==='game'){pauseGame();return}
+}
+if(e.code==='KeyF'&&current==='game'&&!isPaused())interact();
+if(e.code==='Digit4'&&current==='game'&&!isPaused())toggleWheel();
+if(e.code==='KeyP'&&current==='game'&&!isPaused())openPhone();
+
+if(e.code.startsWith('Digit')&&current==='game'&&$('wheel').style.display==='block'){
+const n=Number(e.code.slice(5))-1;
+if(n>=0&&n<4)selectItem(n);
+}
+if(e.code==='Enter'&&current==='menu')startGame();
+if(e.code==='ArrowRight'&&current==='menu')menuIndex=(menuIndex+1)%3;
+if(e.code==='ArrowLeft'&&current==='menu')menuIndex=(menuIndex+2)%3;
+if(current==='menu'){
+document.querySelectorAll('.tile').forEach((t,i)=>t.classList.toggle('selected',i===menuIndex));
+}
+});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('mousemove',e=>{
+if(current==='game'&&document.pointerLockElement&&!isPaused()){
+yaw-=e.movementX*.003;
+pitch=Math.max(-.7,Math.min(.25,pitch+e.movementY*.002));
+}
+});
+$('world').addEventListener('click',()=>{
+if(current==='game'&&!isPaused()&&$('world').requestPointerLock)$('world').requestPointerLock();
+});
+
+// Firebase bulut kayıt köprüsü: mevcut GTA 6 oyun değişkenlerini kullanır.
+let pendingCloudSave=null;
+window.buildGta6SaveData=function(){
+ const pos=player?{x:player.position.x,y:player.position.y,z:player.position.z,rotation:player.rotation.y}:null;
+ const vehicle=inCar&&activeCar?{name:activeCar.name,x:activeCar.group.position.x,z:activeCar.group.position.z,rotation:activeCar.group.rotation.y}:null;
+ return {
+  version:1, money, health, stamina, hunger, stars, selectedItem,
+  currentClothes,currentHair,ownedWeapons,ownedCarNames,
+  apartmentOwned,insideApartment,currentFloor,storyMissionDone,
+  playerPosition:pos, vehicle, savedAt:Date.now()
+ };
+};
+window.applyGta6SaveData=function(data){
+ if(!data||typeof data!=='object')return;
+ pendingCloudSave=data;
+ money=Number.isFinite(data.money)?data.money:money;
+ health=Number.isFinite(data.health)?data.health:health;
+ stamina=Number.isFinite(data.stamina)?data.stamina:stamina;
+ hunger=Number.isFinite(data.hunger)?data.hunger:hunger;
+ stars=Number.isFinite(data.stars)?data.stars:stars;
+ selectedItem=Number.isFinite(data.selectedItem)?data.selectedItem:selectedItem;
+ currentClothes=Number.isFinite(data.currentClothes)?data.currentClothes:currentClothes;
+ currentHair=Number.isFinite(data.currentHair)?data.currentHair:currentHair;
+ ownedWeapons=Array.isArray(data.ownedWeapons)?data.ownedWeapons:ownedWeapons;
+ ownedCarNames=Array.isArray(data.ownedCarNames)?data.ownedCarNames:ownedCarNames;
+ apartmentOwned=!!data.apartmentOwned;
+ insideApartment=!!data.insideApartment;
+ currentFloor=Number.isFinite(data.currentFloor)?Math.max(1,Math.min(6,data.currentFloor)):currentFloor;
+ storyMissionDone=!!data.storyMissionDone;
+ updateMoney();
+ if($('health'))$('health').textContent=Math.round(health);
+ if($('hunger'))$('hunger').textContent=Math.round(hunger);
+ if($('stars'))$('stars').textContent='★'.repeat(stars)+'☆'.repeat(5-stars);
+ if(gameStarted&&player&&data.playerPosition){
+  player.position.set(Number(data.playerPosition.x)||0,Number(data.playerPosition.y)||0,Number(data.playerPosition.z)||0);
+  player.rotation.y=Number(data.playerPosition.rotation)||0;
+ }
+ if(gameStarted&&data.vehicle&&Array.isArray(cars)){
+  const c=cars.find(v=>v.name===data.vehicle.name);
+  if(c){c.group.position.set(Number(data.vehicle.x)||0,.2,Number(data.vehicle.z)||0);c.group.rotation.y=Number(data.vehicle.rotation)||0;}
+ }
+ notify('GTA 6 bulut kaydı yüklendi');
+};
+window.getGta6CloudSave=()=>window.buildGta6SaveData();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Firebase Console > Project settings > Your apps bölümündeki değerlerle doldur.
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+ messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+const authMessage=(msg,color="#ffd36b")=>{const el=document.getElementById("cloudAuthMsg");if(el){el.textContent=msg;el.style.color=color;}};
+let app,auth,db,cloudReady=false,loadingSave=false,saveTimer=null;
+try{
+ if(firebaseConfig.apiKey==="YOUR_API_KEY"||firebaseConfig.projectId==="YOUR_PROJECT_ID"){
+  authMessage("Firebase ayarları henüz girilmedi. Önce firebaseConfig alanını doldur.", "#ff8a8a");
+ }else{
+  app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);cloudReady=true;
+  onAuthStateChanged(auth,async user=>{
+   if(!user){document.getElementById("cloudAuth").style.display="flex";return;}
+   authMessage("Bulut kaydın kontrol ediliyor...");
+   loadingSave=true;
+   try{
+    const snap=await getDoc(doc(db,"gta6_saves",user.uid));
+    if(snap.exists()&&window.applyGta6SaveData)window.applyGta6SaveData(snap.data());
+    else authMessage("Yeni hesap hazır. GTA 6 ilerlemen ilk oyunda kaydedilecek.","#8dffb0");
+   }catch(e){authMessage("Kayıt yüklenemedi: "+e.message,"#ff8a8a");loadingSave=false;return;}
+   loadingSave=false;
+   document.getElementById("cloudAuth").style.display="none";
+   document.querySelectorAll(".screen").forEach(x=>{if(x.id!=="cloudAuth")x.style.display="none";});
+   if(typeof show==="function")show("deviceSelect");
+  });
+  window.cloudLogin=async()=>{try{await signInWithEmailAndPassword(auth,document.getElementById("cloudEmail").value.trim(),document.getElementById("cloudPassword").value);authMessage("Giriş başarılı...","#8dffb0");}catch(e){authMessage(firebaseError(e), "#ff8a8a");}};
+  window.cloudRegister=async()=>{try{await createUserWithEmailAndPassword(auth,document.getElementById("cloudEmail").value.trim(),document.getElementById("cloudPassword").value);authMessage("Hesap oluşturuldu...","#8dffb0");}catch(e){authMessage(firebaseError(e), "#ff8a8a");}};
+  function firebaseError(e){const map={"auth/invalid-email":"E-posta adresini kontrol et.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/email-already-in-use":"Bu e-posta zaten kayıtlı.","auth/invalid-credential":"E-posta veya şifre hatalı.","auth/network-request-failed":"İnternet bağlantını kontrol et."};return map[e.code]||e.message;}
+  window.saveGta6Cloud=async()=>{
+   if(!auth?.currentUser||loadingSave||!window.getGta6CloudSave)return;
+   try{const data=window.getGta6CloudSave();await setDoc(doc(db,"gta6_saves",auth.currentUser.uid),{...data,updatedAt:serverTimestamp()},{merge:true});}
+   catch(e){authMessage("Buluta kaydedilemedi: "+e.message,"#ff8a8a");}
+  };
+  setInterval(()=>{if(auth?.currentUser&&document.getElementById("game")?.style.display!=="none")window.saveGta6Cloud();},15000);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)window.saveGta6Cloud?.();});
+  window.addEventListener("beforeunload",()=>{window.saveGta6Cloud?.();});
+ }
+}catch(e){authMessage("Firebase başlatılamadı: "+e.message,"#ff8a8a");}
+</script>
+
+</body>
+</html>
